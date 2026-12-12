@@ -230,6 +230,7 @@ function renderDetail(recipe: CatalogRecipe | undefined): void {
   if (recipe.screenshots.length > 0) {
     const gallery = node("section", "detail-section screenshot-gallery");
     gallery.append(node("h3", undefined, "Output examples"));
+    gallery.append(node("p", undefined, "Screenshots show earlier tests. The current Recipe may use different wording, colors or timestamps."));
     for (const screenshot of recipe.screenshots) {
       const image = node("img");
       image.src = `${import.meta.env.BASE_URL}generated/${screenshot}`;
@@ -270,6 +271,8 @@ async function loadCatalog(): Promise<void> {
       pluginFilter.append(option);
     }
 
+    const { paper, java, discordSrv } = catalog.collection.verifiedRuntime;
+    element("collection-runtime").textContent = `Baseline · Paper ${paper} · Java ${java} · DiscordSRV ${discordSrv}`;
     releaseLine.textContent = `Collection v${catalog.collection.version}, build ${catalog.collection.build} · ${catalog.recipes.length} verified Recipe${catalog.recipes.length === 1 ? "" : "s"}`;
     hydrateFromUrl();
     render();

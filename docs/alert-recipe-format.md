@@ -62,3 +62,5 @@ Reusable channels are `global`, `staff`, and `logs`. Numeric channel IDs are rej
 ## Verification
 
 A candidate becomes verified only after its YAML and metadata pass validation, every event class resolves against the tested dependencies, every condition is reviewed, and every included variant is reloaded, triggered, and observed in the private Discord debug channel.
+
+Use the versions and date from the relevant test in `Verified-*` and `Required-Plugin`. A later server upgrade belongs in the [Live Profile notes](../profiles/1moreblock/README.md#live-runtime) until the Recipe has been retested. Increment `Alert-Build` even for comment-only edits. Keep `Origin-Version` and `Origin-Build` unchanged. The build in [collection.yml](../collection.yml) advances when publishing a Collection Release.

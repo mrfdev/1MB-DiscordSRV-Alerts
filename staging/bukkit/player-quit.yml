@@ -2,7 +2,7 @@
 # Description: Announces a player leaving without exposing network information.
 # Plugin: Paper/Bukkit
 # Alert-Version: 3.0.0
-# Alert-Build: 002
+# Alert-Build: 003
 # Status: candidate
 # Authors: mrfloris
 # Credit: BoredManPlays
@@ -28,11 +28,10 @@ Alerts:
       Enabled: false
     Embed:
       Enabled: true
-      Color: "#ff4444"
-      ThumbnailUrl: "{embedavatarurl}"
-      Title:
-        Text: "{displayname} left the server"
-        Url: ""
+      Color: "#E89138"
+      Author:
+        ImageUrl: "{embedavatarurl}"
+        Name: "⬅️ {displayname} left the server"
       Footer:
         Text: "Players online: ${#server.getOnlinePlayers().size()}"
         IconUrl: ""

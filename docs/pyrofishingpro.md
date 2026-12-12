@@ -1,15 +1,15 @@
 # PyroFishingPro Alert Recipes
 
-These four candidate Recipes target the **built-in PyroFishingPro 4.9.31 API** and DiscordSRV 1.30.5 Alerts v1. They require PyroFishingPro and its PyroLib dependency. Jobs Reborn, PlaceholderAPI, and the standalone PyroAPI plugin are not required.
+The four candidates in this table use the **built-in PyroFishingPro 4.9.31 API** and DiscordSRV 1.30.5 Alerts v1. They require PyroFishingPro and its PyroLib dependency. Jobs Reborn, PlaceholderAPI, and the standalone PyroAPI plugin are optional for these four.
 
 | Recipe | Behavior | Channel |
 | --- | --- | --- |
 | [Custom fish catch](../staging/pyrofishingpro/custom-fish-catch.yml) | Every custom catch, including rare tiers and Hotspot bonus fish | `logs` |
 | [Rare fish catch](../staging/pyrofishingpro/rare-fish-catch.yml) | Platinum, Mythical, or Divine tier, matched case-insensitively | `global` |
-| [Tournament start](../staging/pyrofishingpro/tournament-start.yml) | Start notification using the tournament name | `global` |
+| [Tournament start](../staging/pyrofishingpro/tournament-start.yml) | 🎣 title, tournament name and localized start time | `global` |
 | [Tournament end](../staging/pyrofishingpro/tournament-end.yml) | End notification using the tournament name | `global` |
 
-An additional [tournament results Recipe](../staging/pyrofishingpro/tournament-results.yml) supplies three winner fields through the existing 1MB placeholders and a private Discord message. It replaces the simple end notification and additionally requires PlaceholderAPI and 1MB Library Core/Placeholders. See the [configuration and local timing tests](pyrofishingpro-tournament-results.md): using live winner placeholders directly in `TournamentEndEvent` was proven to read the previous results.
+A fifth candidate, [tournament results](../staging/pyrofishingpro/tournament-results.yml), replaces the simple end notification with a 🎣 podium and localized time. Install only one end notification. The podium requires PlaceholderAPI and 1MB Library Core/Placeholders. It captures three winner names in a private Discord message because reading the placeholders directly in `TournamentEndEvent` returned the previous results. See the [configuration, live delivery and timing tests](pyrofishingpro-tournament-results.md).
 
 The catch log includes rare catches deliberately. Installing both catch Recipes sends a rare catch to both destinations. Mapping them to the same Discord channel produces two messages for that catch. The log can be busy; install only the rare Recipe if that is the desired volume. Edit its tier allowlist to include Diamond or another tier. Hotspot bonus fish remain separate catch events.
 

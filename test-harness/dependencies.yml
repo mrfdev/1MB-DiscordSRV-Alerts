@@ -1,3 +1,4 @@
+# Collection baseline. See profiles/1moreblock/README.md for the live runtime.
 Verified-Runtime:
   Paper:
     Minecraft: "26.2"
@@ -7,8 +8,10 @@ Verified-Runtime:
   DiscordSRV:
     Version: "1.30.5"
     Build: "49"
+    Artifact: DiscordSRV-Build-1.30.5.jar
     Source: https://github.com/DiscordSRV/DiscordSRV/releases/tag/v1.30.5
 
+# Local JAR versions checked on 2026-12-12. Use the plugin descriptor when filenames differ.
 Available-Test-Plugins:
   - Name: CMI
     Version: "9.8.9.9"
@@ -27,10 +30,23 @@ Available-Test-Plugins:
     Redistribution: do-not-bundle
     Source: https://github.com/mcMMO-Dev/mcMMO
   - Name: LuckPerms
-    Version: "5.5.57"
+    Version: "5.5.81"
     Redistribution: do-not-bundle
     Source: https://luckperms.net/download
   - Name: PlaceholderAPI
-    Version: "2.12.3-DEV-266"
+    Version: "2.12.3"
     Redistribution: do-not-bundle
     Source: https://www.spigotmc.org/resources/placeholderapi.6245/
+  - Name: PyroFishingPro
+    Version: "4.9.31"
+    Artifact: PyroFishingPro-4.9.32.jar
+    Redistribution: do-not-bundle
+  - Name: PyroLib
+    Version: "1.4.9"
+    Redistribution: do-not-bundle
+  - Name: 1MB Library Core
+    Version: "1.0.3-629"
+    Redistribution: do-not-bundle
+  - Name: 1MB Library Placeholders
+    Version: "1.0.3-629"
+    Redistribution: do-not-bundle

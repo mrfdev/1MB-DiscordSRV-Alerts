@@ -10,19 +10,17 @@ The collection turns years of standalone snippets, live-server configurations, c
 - Browse verified Recipes under [`alerts/`](./alerts/)
 - Download the latest release ZIP or generated `alerts.yml` from [Releases](https://github.com/mrfdev/1MB-DiscordSRV-Alerts/releases)
 
-The catalog is published after the first verified Recipes are ready. Until then, the repository files are the source of truth.
+The catalog follows verified Recipes on `main`. Release downloads are snapshots and can lag behind the catalog.
 
-## Supported target
+## Tested versions
 
-The initial Verified Runtime is:
+The [collection baseline](./collection.yml) records the runtime used for the initial release.
 
-- Paper 26.2, currently verified on build 120
-- Java 25 or newer as required by Paper 26.2
+- Paper 26.2 build 120
+- Java 25
 - DiscordSRV 1.30.5 Alerts v1
 
-Event triggers use fully qualified class names, as required by modern DiscordSRV. A Recipe records any additional plugin and version needed to test it.
-
-Compatibility with later releases is not assumed. The recorded versions describe what was actually tested.
+Check each Recipe's header for its tested Paper build, Java and DiscordSRV versions, required plugins and verification date. See the [Test Server dependencies](./test-harness/dependencies.yml) for local checks and the [1MoreBlock runtime](./profiles/1moreblock/README.md#live-runtime) for the deployed versions. Installing a newer plugin does not reverify every Recipe.
 
 ## Install one Alert Recipe
 
@@ -56,7 +54,7 @@ No bot configuration, token, account links, server logs, worlds, databases, JARs
 alerts/                  verified current Alert Recipes
 staging/                 candidates awaiting runtime verification
 research/sources.yml     link-only external discoveries
-profiles/1moreblock/     exact public 1MoreBlock alerts.yml only
+profiles/1moreblock/     exact public 1MoreBlock alerts.yml and recovery notes
 screenshots/             real tested Discord output examples
 test-harness/            sanitized testing documentation and helpers
 site/                    static catalog source

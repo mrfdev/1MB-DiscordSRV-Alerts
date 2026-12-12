@@ -1,0 +1,49 @@
+# Alert-ID: cmi/afk-enter
+# Description: Announces when a visible player enters automatic or manual CMI AFK mode.
+# Plugin: CMI
+# Alert-Version: 3.0.0
+# Alert-Build: 008
+# Status: verified
+# Authors: mrfloris
+# Credit: Zrips
+# Origin-URL: https://github.com/mrfdev/CMI/blob/master/Resources/Add-ons/discordsrv/alert%20-%20cmi%20afk%20-%20enter%20afk%20event.yml
+# Origin-Version: 0.3.0
+# Origin-Build: 034
+# License: GPL-3.0-or-later
+# Audience: player
+# Channel: global
+# Verified-DiscordSRV: 1.30.5
+# Verified-Paper: 26.2-121
+# Verified-Java: 26
+# Required-Plugin: CMI 9.8.9.9
+# Verified-Date: 2026-09-05
+# Screenshot: screenshots/cmi/afk-enter/manual-with-reason.png
+# Screenshot: screenshots/cmi/afk-enter/manual-without-reason.png
+# Screenshot: screenshots/cmi/afk-enter/automatic.png
+
+Alerts:
+  - Trigger: com.Zrips.CMI.events.CMIAfkEnterEvent
+    # CMI fires this event before committing its AFK state. Keep processing synchronous
+    # and read the pre-seeded manual reason from CMIUser instead of an AFK placeholder.
+    Async: false
+    Conditions:
+      - "!#plugins['CMI'].getPlayerManager().getUser(#player).isVanished()"
+    Channel: global
+    IgnoreCancelled: true
+    Content: ""
+    Webhook:
+      Enabled: false
+    Embed:
+      Enabled: true
+      Color: "#E89138"
+      ThumbnailUrl: "{embedavatarurl}"
+      Title:
+        # Four backslashes in this folded scalar preserve one through DiscordSRV's two formatting passes.
+        # Use JDK types only: the server thread cannot resolve plugin-private classes through SpEL T(...).
+        Text: >-
+          💤 ${T(java.util.regex.Matcher).quoteReplacement(#player.getDisplayName().replaceAll('(?i)(?:(?<!<@)&|[§\u007f])[0-9a-fklmnorx]', '')).replace('_', '\\\\_')} is AFK
+        Url: ""
+      Fields:
+        - "AFK reason:;`${#event.getType().toString() == 'auto' ? 'Automatic' : (#plugins['CMI'].getPlayerManager().getUser(#player).getAfkReason() == null or #plugins['CMI'].getPlayerManager().getUser(#player).getAfkReason().trim().isEmpty() ? 'Manual' : 'Manual · ' + #plugins['CMI'].getPlayerManager().getUser(#player).getAfkReason())}`;true"
+        - "World:;`{world}`;true"
+      Timestamp: false

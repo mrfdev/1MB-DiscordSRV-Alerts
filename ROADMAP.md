@@ -22,11 +22,9 @@ Detailed work is tracked in GitHub Issues. This file records only the project ph
 - Expand plugin coverage only when required dependencies are available.
 - Capture authentic Discord Screenshot Examples.
 
-## 4. Public catalog and first release
+## 4. Public catalog and first release (completed)
 
-- Publish the searchable GitHub Pages catalog.
-- Generate the verified Recipe ZIP and complete reusable `alerts.yml`.
-- Publish collection release `v3.0.0-b001`.
+The [searchable catalog](https://mrfdev.github.io/1MB-DiscordSRV-Alerts/) and [first release, v3.0.0-b001](https://github.com/mrfdev/1MB-DiscordSRV-Alerts/releases/tag/v3.0.0-b001), were published in August 2026. The release includes the verified Recipe ZIP and complete reusable `alerts.yml`. The catalog follows `main` between releases.
 
 ## 5. Broader discovery
 

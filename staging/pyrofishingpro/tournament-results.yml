@@ -2,7 +2,7 @@
 # Description: Announces the three tournament winners captured from 1MB placeholders after PyroFishingPro StopCommands.
 # Plugin: PyroFishingPro
 # Alert-Version: 3.0.0
-# Alert-Build: 002
+# Alert-Build: 003
 # Status: candidate
 # Authors: mrfloris
 # Credit: PyroTempus for the StopCommands placeholders and podium layout reference
@@ -38,9 +38,9 @@ Alerts:
       Enabled: false
     Embed:
       Enabled: true
-      Color: "#e67e22"
+      Color: "#3BA55D"
       Title:
-        Text: "Fishing tournament ended"
+        Text: "🎣 Fishing tournament ended"
       Description: |
         The `${#event.getMessage().getContentRaw().split('[|]', -1)[1].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '')}` fishing tournament has ended.
         Thanks for taking part!
@@ -48,4 +48,5 @@ Alerts:
         - "🥇 1st Place;`${#event.getMessage().getContentRaw().split('[|]', -1)[2].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '')}`;true"
         - "🥈 2nd Place;`${#event.getMessage().getContentRaw().split('[|]', -1)[3].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '')}`;true"
         - "🥉 3rd Place;`${#event.getMessage().getContentRaw().split('[|]', -1)[4].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '')}`;true"
-      Timestamp: true
+        - ';-# <t:${#event.getMessage().getTimeCreated().toEpochSecond()}:f>;false'
+      Timestamp: false

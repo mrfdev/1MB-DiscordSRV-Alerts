@@ -4,13 +4,21 @@ The existing three placeholders can supply a tournament podium embed, but the **
 
 The tested replacement keeps the three `_placeholders set` commands, then sends their current values to a private Discord channel. DiscordSRV's successful-send event triggers the public embed. Its fields read the captured values from that private message, so later placeholder updates cannot change the tournament being announced.
 
-This adds one private text message per tournament with results. Players see the orange end embed with three inline medal fields. The [Alert Recipe](../staging/pyrofishingpro/tournament-results.yml) retains the existing title, description, color, and timestamp. DiscordSRV can reload its mapping and Alert; the maintainer's live Pyro tournament configuration must wait for the next planned server restart. No production bridge plugin is needed.
+This adds one private text message per tournament with results. The [Alert Recipe](../staging/pyrofishingpro/tournament-results.yml) shows a green border, a 🎣 title and three inline medal fields. A full-width subtext row below the medals uses the private message's creation time. Discord displays the date and time in each viewer's time zone. The native embed timestamp is disabled to avoid showing the time twice.
+
+## Live delivery, 2026-12-12
+
+The maintainer observed a public three-place podium with the updated title, border and localized time on the [1MoreBlock runtime](../profiles/1moreblock/README.md#live-runtime). This confirms delivery and layout. The screenshot alone cannot establish whether the names match the in-game standings. The timing tests below check which tournament supplies the names.
+
+The [start Alert](../staging/pyrofishingpro/tournament-start.yml) uses the same 🎣 icon and localized subtext. It takes the time when the start Alert runs. Discord highlights both timestamps because they use its `<t:…:f>` format.
+
+The December [offline replay](../test-harness/README.md#fishing-results-regression-check) passed 537 checks on the local 4.9.31 JAR with Paper API 26.2-120, DiscordSRV 1.30.5 build 49 and Oracle Java 27. These include the new titles, timestamps and both copies of the podium Alert.
 
 ## Follow-up on the stale-winner report, 2026-10-14
 
 The repository's 1MoreBlock Live Profile still used `TournamentEndEvent` with the three live `%onemb_pfp_*%` placeholders when this report was investigated. The saved Test Server trace shows the same failure: the event saw `OLD_First`, `OLD_Second`, and `OLD_Third`; the StopCommands then stored the current winners; Discord received the old names. The in-game results and the eventual placeholder values can therefore both be correct while the embed is wrong.
 
-The profile now contains the captured-results Alert below. At the maintainer's request, the matching live DiscordSRV mapping, fishing-results Alert, and final Pyro StopCommand were written on 2026-10-14 with backups. The maintainer then ran `discord reload` and restarted the server; startup completed at 08:37 Europe/Amsterdam. A read-only post-restart check confirmed the edits survived, the provider and DiscordSRV started successfully, all three placeholders exist and are enabled, and the bot has the required permissions in both destinations. No test tournament or manual Discord broadcast was executed. **Installation and restart are complete; normal tournament delivery remains to be observed.** See the [server-specific installation record](../profiles/1moreblock/README.md#fishing-results-installation).
+On 2026-10-14 the DiscordSRV mapping, captured-results Alert and final Pyro StopCommand were installed with backups. The maintainer ran `discord reload` and restarted the server. Startup completed at 08:37 Europe/Amsterdam. A read-only check confirmed that the files survived the restart, the provider and DiscordSRV started successfully, all three placeholders were enabled and the bot had the required permissions in both destinations. See the [server-specific installation record](../profiles/1moreblock/README.md#fishing-results-installation).
 
 `Async: true` does not guarantee that placeholder updates have finished. [DiscordSRV 1.30.5's Alert listener](https://github.com/DiscordSRV/DiscordSRV/blob/v1.30.5/src/main/java/github/scarsz/discordsrv/modules/alerts/AlertListener.java) queues asynchronous Alert processing without waiting for Pyro's StopCommands; `Async: false` processes the event immediately. Neither setting establishes the required ordering. The replacement captures the result after the three updates, then renders that captured value even if the placeholders change again while Discord delivery is pending.
 
@@ -18,7 +26,7 @@ There is no PyroFarming tournament Alert in this repository. These findings and 
 
 The offline harness now replays the recorded event order against both the staged Recipe and the actual profile. Before the profile change, it failed with `expected [Fresh_First, FreshSecond, .FreshThird] but rendered [OLD_First, OLD_Second, OLD_Third]`. After the change, all **503 checks** passed, including three winners, one winner, a later placeholder overwrite, empty standings, and a no-rewards stop. `npm run check` also passed. These offline checks used the same inspected 4.9.31 JAR and Java 25; they did not start a server or send Discord messages. The replay protects the configuration-to-output behavior; the earlier runtime evidence below establishes event ordering for that build.
 
-The installed live JAR now reports PyroFishingPro **4.9.35**, with PyroLib **1.6.0**. Static inspection confirmed the same StopCommands tokens, ordered dispatch on Paper, and no tournament-file rewrite in the normal shutdown path. This is compatibility evidence, not a live delivery test. The maintainer reported that `fish reload` did not pick up `tournaments.yml`; this guide therefore uses the next planned restart to activate the Pyro edit and makes no reload-only guarantee.
+The installed live JAR reported PyroFishingPro **4.9.35** with PyroLib **1.6.0** in October and again on 2026-12-12. Static inspection confirmed the same StopCommands tokens, ordered dispatch on Paper, and no tournament-file rewrite in the normal shutdown path. The maintainer reported that `fish reload` did not pick up `tournaments.yml`. Use the next planned restart to activate the Pyro edit.
 
 ## Configuration and activation
 

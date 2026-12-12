@@ -12,13 +12,49 @@ This profile:
 
 No DiscordSRV bot configuration, account links, credentials, logs, worlds, databases, plugin JARs, or other server runtime data may be added here.
 
+## Live runtime
+
+On 2026-12-12, 1MoreBlock **3.14.9** registered **39 Alerts**. The versions below describe that deployment. Individual Recipe headers record the runtime and date of their own verification. The [local Test Server](../../test-harness/dependencies.yml) uses a separate set of dependencies.
+
+| Component | Installed version |
+|---|---|
+| Paper | 26.3 build 273 (`f9a9898`) |
+| Oracle Java | 27.0.1.1 |
+| DiscordSRV | 1.30.5 build 49 (`DiscordSRV-Build-1.30.5.jar`, revision `da9e027f`) |
+| CMI / CMILib | 9.8.12.1 / 1.6.1.4 |
+| PlaceholderAPI | 2.12.4-DEV-270 |
+| 1MB Library Core / Placeholders | 1.0.4-881 each |
+| PyroFishingPro / PyroLib | 4.9.35 / 1.6.0 |
+| Jobs Reborn | 5.2.6.7 |
+| mcMMO | 2.3.002-SNAPSHOT |
+| LuckPerms | 5.5.91 |
+
+## AFK and broadcasts
+
+The [AFK entry](../../alerts/cmi/afk-enter.yml) uses orange (`#E89138`) and a short title like “💤 Alex is AFK”. The [return](../../alerts/cmi/afk-leave.yml) uses green (`#3BA55D`) and “👋 Alex is back after 1h 12m 47s”. The reason field distinguishes automatic AFK from manual AFK and includes a custom reason when given. The embedded AFK headers retain the September test versions.
+
+The [console broadcast](../../alerts/cmi/broadcast-console-command.yml) listens for `ServerCommandEvent` from the server console. Both `cmi broadcast <message>` and `bc <message>` reached Discord on 2026-12-12. The player Alert uses `PlayerCommandPreprocessEvent` and checks `cmi.command.broadcast` separately.
+
+## Public join and leave messages
+
+The global `PlayerJoinEvent` uses `Embed.Author.ImageUrl` with `{embedavatarurl}` to put the player head before the ➡️ arrow and name. The green join embed shows world, game mode and Discord account above a full-width grey player count. Keep `MinecraftPlayerJoinMessage.Enabled` disabled in DiscordSRV's `messages.yml` to avoid duplicate regular joins.
+
+The first-time welcome and departure are built into DiscordSRV. For recovery, keep both enabled in `messages.yml` with `Embed.Author.ImageUrl` set to `%embedavatarurl%` and these values from 12 December 2026.
+
+| Message | Embed.Color | Embed.Author.Name |
+|---|---|---|
+| `MinecraftPlayerFirstJoinMessage` | `#3BA55D` | `➡️ %username% joined the server for the first time` |
+| `MinecraftPlayerLeaveMessage` | `#E89138` | `⬅️ %username% left the server` |
+
 ## Fishing-results installation
+
+On 2026-12-12 the maintainer observed a completed tournament in Discord with all three podium places. The start and results Alerts use 🎣 and a grey Discord timestamp in each viewer's time zone. Discord highlights localized timestamps. The [results guide](../../docs/pyrofishingpro-tournament-results.md) covers the timing tests and recovery steps.
 
 The 2026-10-14 fishing-results correction was written to the live server files at the maintainer's request: DiscordSRV `config.yml`, DiscordSRV `alerts.yml`, and PyroFishingPro `tournaments.yml`. The live fishing-results Alert matches the definition in this profile. The new Alert replaces the old end-event Alert, which read the previous tournament's winner placeholders. The maintainer subsequently ran `discord reload` and restarted the server; startup completed at 08:37 Europe/Amsterdam on 2026-10-14.
 
-The post-restart read-only check confirmed all three edited files remained byte-for-byte intact, all four Pyro end commands were in order, and exactly one captured-results Alert targeted `global`. DiscordSRV connected and registered 38 Alerts. The `onemb` provider registered successfully, and the three static fishing placeholders were enabled without duplicate keys. Discord API permission checks confirmed the bot can view and send in `#logs-debug` and can send embeds in public `#server-chat`. No server commands or test Discord messages were sent by the check. A normal completed tournament remains the final end-to-end delivery confirmation.
+The October post-restart check confirmed that all three files remained intact, all four Pyro end commands were in order, and exactly one captured-results Alert targeted `global`. DiscordSRV registered 38 Alerts at that time. The `onemb` provider registered successfully and the three static fishing placeholders were enabled without duplicate keys. The bot had permission to view and send in `#logs-debug` and send embeds in public `#server-chat`.
 
-The runtime is `/Users/floris/MinecraftServer/live-1mb-3.14.1-mc-26.3` on the maintainer's live mini (the configured SSH connection here is `m4pro-mini`). Originals are backed up under `backups/codex-fishing-results-20261014T062947416015Z/` within that runtime, preserving the `plugins/` paths. The configuration below records the installed edits for recovery.
+The October installation used `live-1mb-3.14.1-mc-26.3`. Its original files were backed up under `backups/codex-fishing-results-20261014T062947416015Z/` within that runtime, preserving the `plugins/` paths. The configuration below records the installed edits for recovery.
 
 Use the existing `#logs-debug` channel (`1266102649825001543`) for helper messages. Append this entry at the end of DiscordSRV's existing `Channels:` section in `config.yml`, preserving `global`, all other mappings, and their order:
 
@@ -34,10 +70,10 @@ In PyroFishingPro's `tournaments.yml`, append this final entry under `Settings.C
       - 'discordsrv broadcast #1266102649825001543 [PFP-PLACEHOLDERS-v1]|%name%|%onemb_pfp_first%|%onemb_pfp_second%|%onemb_pfp_third%'
 ```
 
-The files above are installed, and the maintainer has already run this console command and completed the server restart. No further setup commands are needed. For future installation or recovery, the DiscordSRV reload command is:
+For future recovery, reload DiscordSRV from the server console after restoring its mapping and Alerts.
 
 ```text
 discord reload
 ```
 
-No placeholder setup commands are needed; the three existing placeholders and their update commands are retained. For future tournament-file edits, use the next planned server stop/start to load them: the maintainer reported that `fish reload` did not load this edit. During installation, reloading DiscordSRV before Pyro loads the final command temporarily pauses end/podium announcements. That waiting period is now over. Normal completed tournaments are configured to send the helper to `#logs-debug` and the winner embed to public `#server-chat` through `global`.
+Keep the three existing placeholders and their update commands. A change to `tournaments.yml` takes effect at the next planned server restart. The maintainer reported that `fish reload` did not load this edit. Podium announcements pause if DiscordSRV loads the replacement Alert before Pyro loads the final command.

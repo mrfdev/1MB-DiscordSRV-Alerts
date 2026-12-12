@@ -2,7 +2,7 @@
 # Description: Announces the start of a PyroFishingPro fishing tournament.
 # Plugin: PyroFishingPro
 # Alert-Version: 3.0.0
-# Alert-Build: 002
+# Alert-Build: 003
 # Status: candidate
 # Authors: mrfloris
 # Credit: PyroTempus for the legacy PyroFishingPro event API
@@ -33,8 +33,10 @@ Alerts:
       Enabled: true
       Color: "#2ecc71"
       Title:
-        Text: "Fishing tournament started!"
+        Text: "🎣 Fishing tournament started!"
       Description: |
         The `${#event.getName().replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '')}` fishing tournament has started.
         Grab your fishing rod and join in!
-      Timestamp: true
+
+        -# <t:${T(java.time.Instant).now().getEpochSecond()}:f>
+      Timestamp: false

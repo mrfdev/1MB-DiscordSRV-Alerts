@@ -172,6 +172,30 @@ Alerts:
         ImageUrl: '{embedavatarurl}'
         Name: '**BROADCAST**'
       Description: "`{username} posted:`\n```md\n# ${#allArgs}\n```"
+  # Console broadcasts use ServerCommandEvent, separate from player permissions.
+  - Trigger: org.bukkit.event.server.ServerCommandEvent
+    Async: false
+    Conditions:
+      - '#command != null and #command.trim().matches("(?i)(?:cmi\s+broadcast|bc)\s+\S.*")'
+      - '#sender == #server.getConsoleSender()'
+    Channel: global
+    IgnoreCancelled: false
+    Content: ""
+    Webhook:
+      Enabled: false
+    Embed:
+      Enabled: true
+      Color: "#000001"
+      Author:
+        ImageUrl: "{botavatarurl}"
+        Name: "Broadcast"
+        Url: ""
+      Description: |
+        `CONSOLE posted:`
+        ```md
+        # ${T(java.util.regex.Matcher).quoteReplacement(#command.trim().replaceFirst("(?i)^(?:cmi\s+broadcast|bc)\s+", "").replace('\', '\\'))}
+        ```
+      Timestamp: true
   - Trigger: [/xprate]
     Channel: global
     Conditions:
@@ -423,51 +447,22 @@ Alerts:
       Description: |
         Discord account: <@${#discordsrv.accountLinkManager.getDiscordId(player.uniqueId)}>
       Timestamp: true
-  - Trigger: com.Zrips.CMI.events.CMIAfkEnterEvent
-    Async: false
-    Conditions:
-      - '!T(java.lang.Class).forName("com.Zrips.CMI.Containers.CMIUser").getUser(#player).isVanished() == true'
-    Channel: global
-    Embed:
-      Color: '#869600'
-      ThumbnailUrl: '{embedavatarurl}'
-      Title:
-        Text: "{displayname} has ${#event.getType().toString() == 'manual' ? 'manually' : 'automatically'} gone idle."
-        Url: ''
-      Fields:
-        - 'AFK reason:;%cmi_user_afk_msg%;true'
-        - 'World:;`%cmi_player_world%`;true'
-  - Trigger: com.Zrips.CMI.events.CMIAfkLeaveEvent
-    Async: false
-    Conditions:
-      - '!T(java.lang.Class).forName("com.Zrips.CMI.Containers.CMIUser").getUser(#player).isVanished() == true'
-    Channel: global
-    Embed:
-      Color: '#869600'
-      ThumbnailUrl: '{embedavatarurl}'
-      Title:
-        Text: '{displayname} has returned after %cmi_user_afk_for%.'
-        Url: ''
-      Fields:
-        - 'AFK reason:;%cmi_user_afk_msg%;true'
-        - 'World:;`%cmi_player_world%`;true'
   # Global channel: player-join event (without ip, etc)
   - Trigger: org.bukkit.event.player.PlayerJoinEvent
     Channel: global
     Conditions:
       - '!#player.hasPermission("discordsrv.silentjoin")'
     Embed:
-      Color: '#869600'
-      ThumbnailUrl: '{embedavatarurl}'
-      Title:
-        Text: '{username} has joined the server'
-        Url: ''
+      Color: '#3BA55D'
+      Author:
+        ImageUrl: '{embedavatarurl}'
+        Name: '➡️ {username} joined the server'
       Fields:
         - 'World:;`{world}`;true'
         - 'Gamemode:;`${#player.gameMode.name().toLowerCase()}`;true'
         - "Discord:;${#discordsrv.accountLinkManager.getDiscordId(#player.uniqueId) == null ? 'None' : '<@'+#discordsrv.accountLinkManager.getDiscordId(#player.uniqueId)+'>'};true"
-      Footer:
-        Text: 'Total players online: ${#server.onlinePlayers.size()}'
+        # A blank label and a non-inline field keep Discord subtext below the three columns.
+        - ';-# Total players online: ${#server.onlinePlayers.size()};false'
 
   - Trigger: org.bukkit.event.player.PlayerCommandPreprocessEvent
     Channel: global
@@ -735,6 +730,125 @@ Alerts:
         - 'Quit Message:;${#event.getQuitMessage() != null ? #event.getQuitMessage() : "None"};false'
       Footer:
         Text: 'Total players online: ${#server.getOnlinePlayers().size()}'
+# Alert-ID: cmi/afk-enter
+# Description: Announces when a visible player enters automatic or manual CMI AFK mode.
+# Plugin: CMI
+# Alert-Version: 3.0.0
+# Alert-Build: 008
+# Status: verified
+# Authors: mrfloris
+# Credit: Zrips
+# Origin-URL: https://github.com/mrfdev/CMI/blob/master/Resources/Add-ons/discordsrv/alert%20-%20cmi%20afk%20-%20enter%20afk%20event.yml
+# Origin-Version: 0.3.0
+# Origin-Build: 034
+# License: GPL-3.0-or-later
+# Audience: player
+# Channel: global
+# Verified-DiscordSRV: 1.30.5
+# Verified-Paper: 26.2-121
+# Verified-Java: 26
+# Required-Plugin: CMI 9.8.9.9
+# Verified-Date: 2026-09-05
+# Screenshot: screenshots/cmi/afk-enter/manual-with-reason.png
+# Screenshot: screenshots/cmi/afk-enter/manual-without-reason.png
+# Screenshot: screenshots/cmi/afk-enter/automatic.png
+  - Trigger: com.Zrips.CMI.events.CMIAfkEnterEvent
+    # CMI fires this event before committing its AFK state. Keep processing synchronous
+    # and read the pre-seeded manual reason from CMIUser instead of an AFK placeholder.
+    Async: false
+    Conditions:
+      - "!#plugins['CMI'].getPlayerManager().getUser(#player).isVanished()"
+    Channel: global
+    IgnoreCancelled: true
+    Content: ""
+    Webhook:
+      Enabled: false
+    Embed:
+      Enabled: true
+      Color: "#E89138"
+      ThumbnailUrl: "{embedavatarurl}"
+      Title:
+        # Four backslashes in this folded scalar preserve one through DiscordSRV's two formatting passes.
+        # Use JDK types only: the server thread cannot resolve plugin-private classes through SpEL T(...).
+        Text: >-
+          💤 ${T(java.util.regex.Matcher).quoteReplacement(#player.getDisplayName().replaceAll('(?i)(?:(?<!<@)&|[§\u007f])[0-9a-fklmnorx]', '')).replace('_', '\\\\_')} is AFK
+        Url: ""
+      Fields:
+        - "AFK reason:;`${#event.getType().toString() == 'auto' ? 'Automatic' : (#plugins['CMI'].getPlayerManager().getUser(#player).getAfkReason() == null or #plugins['CMI'].getPlayerManager().getUser(#player).getAfkReason().trim().isEmpty() ? 'Manual' : 'Manual · ' + #plugins['CMI'].getPlayerManager().getUser(#player).getAfkReason())}`;true"
+        - "World:;`{world}`;true"
+      Timestamp: false
+# Alert-ID: cmi/afk-leave
+# Description: Announces when a visible player returns from CMI AFK mode, with mode, duration, and reason.
+# Plugin: CMI
+# Alert-Version: 3.0.0
+# Alert-Build: 011
+# Status: verified
+# Authors: mrfloris
+# Credit: Zrips
+# Origin-URL: https://github.com/mrfdev/CMI/blob/master/Resources/Add-ons/discordsrv/alert%20-%20cmi%20afk%20-%20leave%20afk%20event.yml
+# Origin-Version: 0.3.0
+# Origin-Build: 034
+# License: GPL-3.0-or-later
+# Audience: player
+# Channel: global
+# Verified-DiscordSRV: 1.30.5
+# Verified-Paper: 26.2-121
+# Verified-Java: 26
+# Required-Plugin: CMI 9.8.9.9
+# Verified-Date: 2026-09-05
+# Screenshot: screenshots/cmi/afk-leave/manual-with-reason.png
+# Screenshot: screenshots/cmi/afk-leave/manual-without-reason.png
+# Screenshot: screenshots/cmi/afk-leave/automatic.png
+  - Trigger: com.Zrips.CMI.events.CMIAfkLeaveEvent
+    # CMI removes AfkInfo immediately after synchronous event handlers return. The event
+    # itself retains elapsed milliseconds and reason; CMIUser still retains the mode here.
+    Async: false
+    Conditions:
+      - "!#plugins['CMI'].getPlayerManager().getUser(#player).isVanished()"
+    Channel: global
+    IgnoreCancelled: false
+    Content: ""
+    Webhook:
+      Enabled: false
+    Embed:
+      Enabled: true
+      Color: "#3BA55D"
+      ThumbnailUrl: "{embedavatarurl}"
+      Title:
+        # Four backslashes in this folded scalar preserve one through DiscordSRV's two formatting passes.
+        # Use JDK types only: the server thread cannot resolve plugin-private classes through SpEL T(...).
+        # Nonbreaking spaces (U+00A0) keep "after" and the elapsed time together if the title wraps.
+        Text: >-
+          👋 ${T(java.util.regex.Matcher).quoteReplacement(#player.getDisplayName().replaceAll('(?i)(?:(?<!<@)&|[§\u007f])[0-9a-fklmnorx]', '')).replace('_', '\\\\_')} is back after ${((#event.getTime() >= 86400000 ? (#event.getTime() / 86400000) + 'd ' : '') +
+          ((#event.getTime() / 3600000) % 24 > 0 ? ((#event.getTime() / 3600000) % 24) + 'h ' : '') +
+          ((#event.getTime() / 60000) % 60 > 0 ? ((#event.getTime() / 60000) % 60) + 'm ' : '') +
+          (#event.getTime() < 60000 or (#event.getTime() / 1000) % 60 > 0 ? ((#event.getTime() / 1000) % 60) + 's' : '')).trim().replace(' ', ' ')}
+        Url: ""
+      Fields:
+        - "AFK reason:;`${#plugins['CMI'].getPlayerManager().getUser(#player).getAfkInfo().getType().toString() == 'auto' ? 'Automatic' : (#event.getReason() == null or #event.getReason().trim().isEmpty() ? 'Manual' : 'Manual · ' + #event.getReason())}`;true"
+        - "World:;`{world}`;true"
+      Timestamp: false
+# # Player found ores - version 2.0.0 build 003 by mrfloris @ 1MoreBlock.com
+# # Origin: https://discord.com/channels/135634590575493120/1542689562558734416
+#   - Trigger: org.bukkit.event.block.BlockBreakEvent
+#     Conditions:
+#       - "#event.block.type.name() == 'DIAMOND_ORE' || #event.block.type.name() == 'DEEPSLATE_DIAMOND_ORE' || #event.block.type.name() == 'ANCIENT_DEBRIS'"
+#     Channel: '1400563773055701002'
+#     IgnoreCancelled: true
+#     Content: ""
+#     Embed:
+#       Enabled: true
+#       Color: "#55FFFF"
+#       Author:
+#         ImageUrl: "{embedavatarurl}"
+#         Name: "⛏️ {name} mined ${#event.block.type.name().replaceAll('_', ' ')}"
+#         Url: ""
+#       Fields:
+#         - "Teleport;`/cmi tppos ${#event.block.x} ${#event.block.y} ${#event.block.z} ${#event.block.world.name}`;false"
+#       Footer:
+#         Text: "Tool: ${#event.player.inventory.itemInMainHand.type.name().replaceAll('_', ' ')} • Mode: ${#event.player.gameMode.name()} • Ping: {ping} ms • TPS: {tps}"
+#         IconUrl: ""
+#       Timestamp: true# 
   # The legacy event exposes only getName(), not duration or leaderboard data.
   # See docs/pyrofishingpro.md; automatic and manual starts need runtime verification.
   - Trigger: me.arsmagica.API.TournamentStartEvent
@@ -750,11 +864,13 @@ Alerts:
       Enabled: true
       Color: "#2ecc71"
       Title:
-        Text: "Fishing tournament started!"
+        Text: "🎣 Fishing tournament started!"
       Description: |
         The `${#event.getName().replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '')}` fishing tournament has started.
         Grab your fishing rod and join in!
-      Timestamp: true
+
+        -# <t:${T(java.time.Instant).now().getEpochSecond()}:f>
+      Timestamp: false
   # Requires the private pfp-results channel mapping and final StopCommand in
   # docs/pyrofishingpro-tournament-results.md. Replace the simple end Alert.
   # Each message contains a snapshot; subsequent placeholder updates cannot change it.
@@ -774,9 +890,9 @@ Alerts:
       Enabled: false
     Embed:
       Enabled: true
-      Color: "#e67e22"
+      Color: "#3BA55D"
       Title:
-        Text: "Fishing tournament ended"
+        Text: "🎣 Fishing tournament ended"
       Description: |
         The `${#event.getMessage().getContentRaw().split('[|]', -1)[1].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '')}` fishing tournament has ended.
         Thanks for taking part!
@@ -784,7 +900,8 @@ Alerts:
         - "🥇 1st Place;`${#event.getMessage().getContentRaw().split('[|]', -1)[2].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '')}`;true"
         - "🥈 2nd Place;`${#event.getMessage().getContentRaw().split('[|]', -1)[3].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '')}`;true"
         - "🥉 3rd Place;`${#event.getMessage().getContentRaw().split('[|]', -1)[4].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '')}`;true"
-      Timestamp: true
+        - ';-# <t:${#event.getMessage().getTimeCreated().toEpochSecond()}:f>;false'
+      Timestamp: false
   - Trigger: me.arsmagica.API.PyroFishCatchEvent
     Async: false
     Conditions:

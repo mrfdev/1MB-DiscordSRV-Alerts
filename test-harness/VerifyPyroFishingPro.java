@@ -22,6 +22,7 @@ import org.yaml.snakeyaml.constructor.SafeConstructor;
 import java.lang.reflect.Proxy;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -117,6 +118,7 @@ public class VerifyPyroFishingPro {
         JDA jda = fake(JDA.class, Map.of("getSelfUser", self));
         Message message = fake(Message.class, Map.of("getTextChannel", textChannel, "getContentRaw", content,
             "getAuthor", user, "getGuild", fake(Guild.class, Map.of()),
+            "getTimeCreated", OffsetDateTime.parse("2026-12-12T19:46:00.500+01:00"),
             "getEmbeds", hasEmbed ? java.util.Collections.singletonList(null) : List.of()));
         return new DiscordGuildMessageSentEvent(jda, message);
     }
@@ -157,7 +159,7 @@ public class VerifyPyroFishingPro {
             Map<?, ?> alert = (Map<?, ?>) value;
             if (alert.get("Embed") instanceof Map<?, ?> embed
                     && embed.get("Title") instanceof Map<?, ?> title
-                    && "Fishing tournament ended".equals(title.get("Text"))) matches.add(alert);
+                    && title.get("Text") instanceof String text && text.endsWith("Fishing tournament ended")) matches.add(alert);
         }
         check(!matches.isEmpty(), "Profile has no Fishing tournament ended Alert: " + profile);
         return matches;
@@ -186,14 +188,19 @@ public class VerifyPyroFishingPro {
             if (!qualifies(alert, event)) continue;
             Map<?, ?> embed = (Map<?, ?>) alert.get("Embed");
             List<?> fields = (List<?>) embed.get("Fields");
-            check(fields != null && fields.size() == 3, "Expected exactly three podium fields");
+            check("#3BA55D".equals(embed.get("Color")), "Results should match the AFK return color");
+            check("🎣 Fishing tournament ended".equals(((Map<?, ?>) embed.get("Title")).get("Text")), "Missing fishing title");
+            check(Boolean.FALSE.equals(embed.get("Timestamp")), "Duplicate native timestamp");
+            check(fields != null && fields.size() == 4, "Expected three podium fields and one timestamp row");
             List<String> winners = new ArrayList<>();
-            for (Object field : fields) {
+            for (Object field : fields.subList(0, 3)) {
                 String rendered = replayText((String) field, event, placeholders);
                 String[] parts = rendered.split(";", -1);
                 check(parts.length == 3 && parts[2].equals("true"), "Replay podium field corrupted: " + rendered);
                 winners.add(visible(parts[1]));
             }
+            String time = replayText((String) fields.get(3), event, placeholders);
+            check(time.equals(";-# <t:1797101160:f>;false"), "Expected the relay time as full-width subtext: " + time);
             output.add(new Podium(replayText((String) embed.get("Description"), event, placeholders), winners));
         }
     }
@@ -277,8 +284,18 @@ public class VerifyPyroFishingPro {
                 check(qualifies(alert, event) == (name != null && !name.isBlank()), "Tournament name guard failed");
                 check(!qualifies(isStart ? end : start, event), "Tournament routed to the wrong Recipe");
                 if (name != null && !name.isBlank()) {
+                    long before = System.currentTimeMillis() / 1000;
                     String output = description(alert, event, "");
                     check(output.contains("`MOST_FISH` fishing tournament has " + (isStart ? "started" : "ended")), "Tournament output: " + output);
+                    if (isStart) {
+                        Map<?, ?> embed = (Map<?, ?>) start.get("Embed");
+                        check("🎣 Fishing tournament started!".equals(((Map<?, ?>) embed.get("Title")).get("Text")), "Missing start icon");
+                        check(Boolean.FALSE.equals(embed.get("Timestamp")), "Duplicate start timestamp");
+                        var time = Pattern.compile("\n\n-# <t:([0-9]+):f>$").matcher(output);
+                        check(time.find(), "Missing start time subtext: " + output);
+                        long seconds = Long.parseLong(time.group(1));
+                        check(seconds >= before && seconds <= System.currentTimeMillis() / 1000, "Incorrect start time: " + seconds);
+                    }
                 }
                 check(event.getHandlers() == event.getClass().getMethod("getHandlerList").invoke(null), "Invalid handler list");
             }

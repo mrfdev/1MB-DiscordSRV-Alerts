@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { parse } from "yaml";
 import { describe, expect, it } from "vitest";
 import { generateTestAlerts } from "../src/testHarness.js";
@@ -19,6 +20,14 @@ function candidateRecipe(): AlertRecipe {
     alerts: data.Alerts
   };
 }
+
+it("keeps the documented Test Server baseline aligned with the collection", async () => {
+  const collection = parse(await readFile("collection.yml", "utf8"))["Verified-Runtime"];
+  const baseline = parse(await readFile("test-harness/dependencies.yml", "utf8"))["Verified-Runtime"];
+  expect(collection.Paper).toBe(`${baseline.Paper.Minecraft}-${baseline.Paper.Build}`);
+  expect(collection.Java).toBe(baseline.Java);
+  expect(collection.DiscordSRV).toBe(baseline.DiscordSRV.Version);
+});
 
 describe("Test Harness deployment bundle", () => {
   it("forces every destination to one quoted debug channel", () => {

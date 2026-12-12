@@ -1,0 +1,53 @@
+# Alert-ID: cmi/afk-leave
+# Description: Announces when a visible player returns from CMI AFK mode, with mode, duration, and reason.
+# Plugin: CMI
+# Alert-Version: 3.0.0
+# Alert-Build: 011
+# Status: verified
+# Authors: mrfloris
+# Credit: Zrips
+# Origin-URL: https://github.com/mrfdev/CMI/blob/master/Resources/Add-ons/discordsrv/alert%20-%20cmi%20afk%20-%20leave%20afk%20event.yml
+# Origin-Version: 0.3.0
+# Origin-Build: 034
+# License: GPL-3.0-or-later
+# Audience: player
+# Channel: global
+# Verified-DiscordSRV: 1.30.5
+# Verified-Paper: 26.2-121
+# Verified-Java: 26
+# Required-Plugin: CMI 9.8.9.9
+# Verified-Date: 2026-09-05
+# Screenshot: screenshots/cmi/afk-leave/manual-with-reason.png
+# Screenshot: screenshots/cmi/afk-leave/manual-without-reason.png
+# Screenshot: screenshots/cmi/afk-leave/automatic.png
+
+Alerts:
+  - Trigger: com.Zrips.CMI.events.CMIAfkLeaveEvent
+    # CMI removes AfkInfo immediately after synchronous event handlers return. The event
+    # itself retains elapsed milliseconds and reason; CMIUser still retains the mode here.
+    Async: false
+    Conditions:
+      - "!#plugins['CMI'].getPlayerManager().getUser(#player).isVanished()"
+    Channel: global
+    IgnoreCancelled: false
+    Content: ""
+    Webhook:
+      Enabled: false
+    Embed:
+      Enabled: true
+      Color: "#3BA55D"
+      ThumbnailUrl: "{embedavatarurl}"
+      Title:
+        # Four backslashes in this folded scalar preserve one through DiscordSRV's two formatting passes.
+        # Use JDK types only: the server thread cannot resolve plugin-private classes through SpEL T(...).
+        # Nonbreaking spaces (U+00A0) keep "after" and the elapsed time together if the title wraps.
+        Text: >-
+          👋 ${T(java.util.regex.Matcher).quoteReplacement(#player.getDisplayName().replaceAll('(?i)(?:(?<!<@)&|[§\u007f])[0-9a-fklmnorx]', '')).replace('_', '\\\\_')} is back after ${((#event.getTime() >= 86400000 ? (#event.getTime() / 86400000) + 'd ' : '') +
+          ((#event.getTime() / 3600000) % 24 > 0 ? ((#event.getTime() / 3600000) % 24) + 'h ' : '') +
+          ((#event.getTime() / 60000) % 60 > 0 ? ((#event.getTime() / 60000) % 60) + 'm ' : '') +
+          (#event.getTime() < 60000 or (#event.getTime() / 1000) % 60 > 0 ? ((#event.getTime() / 1000) % 60) + 's' : '')).trim().replace(' ', ' ')}
+        Url: ""
+      Fields:
+        - "AFK reason:;`${#plugins['CMI'].getPlayerManager().getUser(#player).getAfkInfo().getType().toString() == 'auto' ? 'Automatic' : (#event.getReason() == null or #event.getReason().trim().isEmpty() ? 'Manual' : 'Manual · ' + #event.getReason())}`;true"
+        - "World:;`{world}`;true"
+      Timestamp: false

@@ -2,6 +2,8 @@
 
 This directory documents the sanitized, publishable testing workflow. The actual Paper server lives under the ignored `servers/` directory and is never committed.
 
+[dependencies.yml](./dependencies.yml) records the collection baseline and the local plugin inventory. The [1MoreBlock runtime](../profiles/1moreblock/README.md#live-runtime) has its own version history. Recipe headers keep the date and runtime used to verify that particular behavior.
+
 ## Normal verification loop
 
 1. Run `npm run test:deploy`. This validates every Recipe, backs up the pre-collection test file once, generates one test bundle, and forces every destination to the internal debug channel.
@@ -19,12 +21,30 @@ When editing a test bundle by hand, keep numeric channel IDs quoted. DiscordSRV 
 
 A full restart is normally unnecessary. Restart when dependency changes, Paper/DiscordSRV upgrades, or an exception leaves state that a reload cannot cleanly reset.
 
-## Fishing-results regression check
+## Offline checks
 
-Run `node test-harness/verify-pyrofishingpro.mjs /path/to/PyroFishingPro.jar` with Java 25+ and the initialized Test Server. An optional second argument selects another server directory. The local inspected JAR is `servers/Paper-26.2/plugins/PyroFishingPro-4.9.32.jar`; its internal version is 4.9.31. No server needs to be running, and no Discord messages are sent.
+Run `npm ci` once for the Node dependencies. Each command below uses the exact Paper API from [collection.yml](../collection.yml), even if other API builds are present. It checks DiscordSRV's `plugin.yml` and manifest against the collection version and the build in [dependencies.yml](./dependencies.yml). The December checks used DiscordSRV 1.30.5 build 49.
+
+The [launcher](./offline-check.mjs) finds installed Oracle JDKs on each run using `/usr/libexec/java_home -F -v 25` and `-v 27` on macOS. On other systems or to select specific installations, set `ONE_MB_BUILD_JAVA_HOME` and `ONE_MB_TEST_JAVA_HOME` to the respective JDK homes. It checks the vendor and major versions, compiles each fixture in a fresh temporary directory with `javac --release 25`, verifies class version 69 and runs it on Oracle Java 27. It never downloads JDKs. These offline checks are separate from `npm run check` and do not send Discord messages.
+
+### AFK title-name regression check
+
+Run `node test-harness/verify-afk-title-names.mjs`. An optional argument selects another initialized Paper test-server directory. The check reads the two canonical AFK Recipes and uses the local DiscordSRV JAR and Paper libraries.
+
+It checks complete titles such as `💤 Alex is AFK` and `👋 Alex is back after 1h 12m 47s` through both DiscordSRV formatting passes and the bundled Discord Markdown parser. The AFK reason field shows `Automatic`, `Manual`, or `Manual · <reason>`. The title check covers long names, surrounding and repeated underscores, Minecraft-colored nicknames, apostrophes, and dollar signs. It verifies that underscores remain visible and names do not become italic. A restricted context class loader reproduces server-thread visibility so JDK types resolve through `T(...)` while plugin-private classes remain unavailable.
+
+### AFK duration regression check
+
+Run `node test-harness/verify-afk-durations.mjs`. An optional first argument selects another initialized Paper test-server directory. Further arguments replace the default pair of files, the canonical AFK return Recipe and Live Profile. This uses CMI events, DiscordSRV's expression evaluator and both formatting passes.
+
+Durations omit zero units, so 76 minutes and 15 seconds becomes `1h 16m 15s`, exactly one day becomes `1d`, and anything under one second displays as `0s`. Nonbreaking spaces (U+00A0) keep `after` and the duration together when the title wraps. The check covers sub-second truncation, unit boundaries, multi-day absences, and the separators. Existing Screenshot Examples predate the compact titles. Confirm wrapping in Discord when capturing updated examples.
+
+### Fishing-results regression check
+
+Run `node test-harness/verify-pyrofishingpro.mjs /path/to/PyroFishingPro.jar` with the initialized Test Server. An optional second argument selects another server directory. The local JAR is `servers/Paper-26.2/plugins/PyroFishingPro-4.9.32.jar`. Its internal version is 4.9.31.
 
 Alongside the Recipe API and formatting checks, this replays the [recorded tournament event order](../docs/pyrofishingpro-tournament-results.md) against both the staged results Recipe and the fishing-results Alert in `profiles/1moreblock/alerts.yml`. The end event sees the previous winners, then a successful private message contains the current winners. A separate case overwrites the mutable placeholders before the message is rendered. Each completed case must produce exactly one correct podium; empty standings and a no-rewards stop must produce none. The replay uses real events and DiscordSRV expressions with static placeholder fixtures. It checks configuration-to-output behavior, not live scheduler ordering or network delivery.
 
 ## Safety boundary
 
-Never copy bot configuration, tokens, accounts, logs, databases, worlds, player data, JARs, or other generated state into this directory. Plugin dependencies are documented by name and official source only.
+Never copy bot configuration, tokens, accounts, logs, databases, worlds, player data, JARs, or other generated state into this directory. Document dependencies by name, version and official source where available.

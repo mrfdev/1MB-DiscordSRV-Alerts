@@ -1,8 +1,8 @@
 # Alert-ID: cmi/broadcast-console-command
-# Description: Mirrors a CMI broadcast issued from the server console to Discord.
+# Description: Mirrors cmi broadcast and bc messages from the server console to Discord.
 # Plugin: CMI
 # Alert-Version: 3.0.0
-# Alert-Build: 003
+# Alert-Build: 005
 # Status: verified
 # Authors: mrfloris
 # Credit: Zrips
@@ -13,17 +13,18 @@
 # Audience: player
 # Channel: global
 # Verified-DiscordSRV: 1.30.5
-# Verified-Paper: 26.2-120
-# Verified-Java: 25
-# Required-Plugin: CMI 9.8.9.9
-# Verified-Date: 2026-08-29
+# Verified-Paper: 26.3-273
+# Verified-Java: 27
+# Required-Plugin: CMI 9.8.12.1
+# Required-Plugin: CMILib 1.6.1.4
+# Verified-Date: 2026-12-12
 
 Alerts:
   - Trigger: org.bukkit.event.server.ServerCommandEvent
     Async: false
     Conditions:
-      - '#command != null and #command.toLowerCase().startsWith("cmi broadcast ")'
-      - '#command.split(" ", 3).length > 2 and !#command.split(" ", 3)[2].trim().isEmpty()'
+      - '#command != null and #command.trim().matches("(?i)(?:cmi\s+broadcast|bc)\s+\S.*")'
+      - '#sender == #server.getConsoleSender()'
     Channel: global
     IgnoreCancelled: false
     Content: ""
@@ -39,6 +40,6 @@ Alerts:
       Description: |
         `CONSOLE posted:`
         ```md
-        # ${#command.split(" ", 3)[2]}
+        # ${T(java.util.regex.Matcher).quoteReplacement(#command.trim().replaceFirst("(?i)^(?:cmi\s+broadcast|bc)\s+", "").replace('\', '\\'))}
         ```
       Timestamp: true
