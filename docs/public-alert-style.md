@@ -22,4 +22,8 @@ Use this palette for player-facing DiscordSRV classic embeds. Staff and audit lo
 - Use the final line for secondary details such as the seller and `/market`. Start that line with `-# ` in `Embed.Description` for gray subtext.
 - Use `<t:UNIX_SECONDS:t>` for local time alone or `<t:UNIX_SECONDS:f>` to include the date. Set `Embed.Timestamp` to `false` to avoid a second timestamp.
 
+## Server announcements
+
+For [CMI broadcasts](../alerts/cmi/broadcast-console-command.yml), put the message in a fenced `md` code block with a leading `# `. This restores the blue heading seen in the original Discord examples. Discord controls the exact color and font size. Keep attribution outside the block in `Embed.Footer.Text` and use `Embed.Timestamp: true` so the sender and local time share the smaller native footer.
+
 The [Live Profile](../profiles/1moreblock/README.md#public-alert-layouts) shows how the public layouts fit together. For a reusable example, see the [booster end Recipe](../alerts/mcmmo/xp-rate-stop.yml).
