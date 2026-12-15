@@ -2,7 +2,7 @@
 # Description: Announces the three tournament winners captured from 1MB placeholders after PyroFishingPro StopCommands.
 # Plugin: PyroFishingPro
 # Alert-Version: 3.0.0
-# Alert-Build: 003
+# Alert-Build: 004
 # Status: candidate
 # Authors: mrfloris
 # Credit: PyroTempus for the StopCommands placeholders and podium layout reference
@@ -40,13 +40,10 @@ Alerts:
       Enabled: true
       Color: "#3BA55D"
       Title:
-        Text: "🎣 Fishing tournament ended"
-      Description: |
-        The `${#event.getMessage().getContentRaw().split('[|]', -1)[1].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '')}` fishing tournament has ended.
-        Thanks for taking part!
-      Fields:
-        - "🥇 1st Place;`${#event.getMessage().getContentRaw().split('[|]', -1)[2].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '')}`;true"
-        - "🥈 2nd Place;`${#event.getMessage().getContentRaw().split('[|]', -1)[3].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '')}`;true"
-        - "🥉 3rd Place;`${#event.getMessage().getContentRaw().split('[|]', -1)[4].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '')}`;true"
-        - ';-# <t:${#event.getMessage().getTimeCreated().toEpochSecond()}:f>;false'
+        Text: >-
+          🎣 ${#event.getMessage().getContentRaw().split('[|]', -1)[1].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '').replace('_', '\\\\_')}
+      # Keep each medal with its name. Four backslashes escape underscores through both formatting passes.
+      Description: |-
+        🥇 **${#event.getMessage().getContentRaw().split('[|]', -1)[2].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '').replace('_', '\\\\_')}** 🥈 ${#event.getMessage().getContentRaw().split('[|]', -1)[3].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '').replace('_', '\\\\_')} 🥉 ${#event.getMessage().getContentRaw().split('[|]', -1)[4].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '').replace('_', '\\\\_')}
+        -# Tournament ended · <t:${#event.getMessage().getTimeCreated().toEpochSecond()}:f>
       Timestamp: false

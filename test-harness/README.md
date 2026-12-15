@@ -43,7 +43,11 @@ Durations omit zero units, so 76 minutes and 15 seconds becomes `1h 16m 15s`, 
 
 Run `node test-harness/verify-pyrofishingpro.mjs /path/to/PyroFishingPro.jar` with the initialized Test Server. An optional second argument selects another server directory. The local JAR is `servers/Paper-26.2/plugins/PyroFishingPro-4.9.32.jar`. Its internal version is 4.9.31.
 
-Alongside the Recipe API and formatting checks, this replays the [recorded tournament event order](../docs/pyrofishingpro-tournament-results.md) against both the staged results Recipe and the fishing-results Alert in `profiles/1moreblock/alerts.yml`. The end event sees the previous winners, then a successful private message contains the current winners. A separate case overwrites the mutable placeholders before the message is rendered. Each completed case must produce exactly one correct podium; empty standings and a no-rewards stop must produce none. The replay uses real events and DiscordSRV expressions with static placeholder fixtures. It checks configuration-to-output behavior, not live scheduler ordering or network delivery.
+The same command accepts a PyroFishingPro 4.9.35 JAR. That version's tournament end event takes a leaderboard argument. The fixture supplies an empty map because the podium uses the winners captured in the private message.
+
+The check compares the rare catch, tournament start and results Recipes with `profiles/1moreblock/alerts.yml`. It checks the compact layouts, localized timestamps, tier filter, optional Hotspot label and names with underscores or Bedrock prefixes.
+
+The [recorded tournament event order](../docs/pyrofishingpro-tournament-results.md) is replayed against both copies of the results Alert. At the end event the placeholders still hold previous winners. A successful private message then carries the current winners. One case overwrites the placeholders again before rendering. Each completed case must produce exactly one correct podium. Empty standings and a no-rewards stop must produce none. The replay uses real event classes and DiscordSRV expressions with static placeholders. It cannot verify live scheduling or network delivery.
 
 ## Safety boundary
 

@@ -123,8 +123,7 @@ public class VerifyPyroFishingPro {
         return new DiscordGuildMessageSentEvent(jda, message);
     }
 
-    private static void results(Path directory) throws Exception {
-        Map<?, ?> alert = recipe(directory, "tournament-results");
+    private static void checkResults(Map<?, ?> alert) {
         String prefix = "[PFP-PLACEHOLDERS-v1]|";
         String valid = prefix + "Most Fish Caught|_angler_|.bedrock|N/A";
         var event = relay(valid, "private-relay", "test-bot", false);
@@ -139,29 +138,27 @@ public class VerifyPyroFishingPro {
                 prefix + "Name|one\rtwo|two|three", prefix + "Name|" + "x".repeat(800) + "|two|three")) {
             check(!qualifies(alert, relay(content, "private-relay", "test-bot", false)), "Malformed snapshot accepted: " + content);
         }
-        check(description(alert, event, "").contains("`Most Fish Caught` fishing tournament has ended"), "Snapshot tournament name lost");
-        Map<?, ?> embed = (Map<?, ?>) alert.get("Embed");
-        List<?> fields = (List<?>) embed.get("Fields");
-        List<String> expected = List.of("_angler_", ".bedrock", "N/A");
-        for (int i = 0; i < 3; i++) {
-            String field = NamedValueFormatter.format((String) fields.get(i), EXPRESSIONS,
-                expression -> new SpELExpressionBuilder(expression).withVariable("event", event).evaluate(event));
-            String[] parts = field.split(";", -1);
-            check(parts.length == 3 && parts[1].equals("`" + expected.get(i) + "`") && parts[2].equals("true"), "Podium field corrupted: " + field);
-            check(visible(parts[1]).equals(expected.get(i)), "Discord-visible name changed: " + field);
-        }
     }
 
-    private static List<Map<?, ?>> resultsAlerts(Path profile) throws Exception {
+    private static List<Map<?, ?>> checkLiveProfile(Path profile, Map<?, ?> start, Map<?, ?> results, Map<?, ?> rare) throws Exception {
         Map<?, ?> document = new Yaml(new SafeConstructor()).load(Files.readString(profile));
+        List<Map<?, ?>> catches = new ArrayList<>();
+        List<Map<?, ?>> starts = new ArrayList<>();
         List<Map<?, ?>> matches = new ArrayList<>();
         for (Object value : (List<?>) document.get("Alerts")) {
             Map<?, ?> alert = (Map<?, ?>) value;
-            if (alert.get("Embed") instanceof Map<?, ?> embed
-                    && embed.get("Title") instanceof Map<?, ?> title
-                    && title.get("Text") instanceof String text && text.endsWith("Fishing tournament ended")) matches.add(alert);
+            Object trigger = alert.get("Trigger");
+            if (PyroFishCatchEvent.class.getName().equals(trigger) && "global".equals(alert.get("Channel"))) catches.add(alert);
+            if (TournamentStartEvent.class.getName().equals(trigger)) starts.add(alert);
+            boolean relay = DiscordGuildMessageSentEvent.class.getName().equals(trigger)
+                && alert.get("Conditions") instanceof List<?> conditions
+                && conditions.stream().anyMatch(condition -> condition.toString().contains("[PFP-PLACEHOLDERS-v1]"));
+            if (relay || TournamentEndEvent.class.getName().equals(trigger)) matches.add(alert);
         }
-        check(!matches.isEmpty(), "Profile has no Fishing tournament ended Alert: " + profile);
+        check(catches.equals(List.of(rare)), "Expected exactly one global rare catch matching the staged Recipe in " + profile);
+        check(starts.equals(List.of(start)), "Expected exactly one start Alert matching the staged Recipe in " + profile);
+        check(matches.equals(List.of(results)),
+            "Expected only the staged captured-results Alert and no legacy tournament-end Alert in " + profile);
         return matches;
     }
 
@@ -180,44 +177,60 @@ public class VerifyPyroFishingPro {
         return result;
     }
 
-    private record Podium(String description, List<String> winners) {}
+    private record Podium(String title, String description) {}
+
+    private static void checkPodium(String context, Podium podium, String tournament, List<String> winners) {
+        String title = "🎣 " + tournament;
+        String row = "🥇\u00a0**" + winners.get(0) + "**\u2003🥈\u00a0" + winners.get(1) + "\u2003🥉\u00a0" + winners.get(2);
+        String expected = row.replace("_", "\\_") + "\n-# Tournament ended · <t:1797101160:f>";
+        check(podium.title().equals(title.replace("_", "\\_")), context + " incorrect title: " + podium.title());
+        check(visible(podium.title()).equals(title), context + " visible title changed: " + podium.title());
+        check(podium.description().equals(expected), context + " expected " + expected + " but rendered " + podium.description());
+        check(visible(podium.description().lines().findFirst().orElseThrow()).equals(row.replace("**", "")),
+            context + " Discord-visible names changed: " + podium.description());
+    }
 
     private static void replayEvent(List<Map<?, ?>> alerts, Object event, Map<String, String> placeholders,
                                     List<Podium> output) {
         for (Map<?, ?> alert : alerts) {
             if (!qualifies(alert, event)) continue;
             Map<?, ?> embed = (Map<?, ?>) alert.get("Embed");
-            List<?> fields = (List<?>) embed.get("Fields");
             check("#3BA55D".equals(embed.get("Color")), "Results should match the AFK return color");
-            check("🎣 Fishing tournament ended".equals(((Map<?, ?>) embed.get("Title")).get("Text")), "Missing fishing title");
             check(Boolean.FALSE.equals(embed.get("Timestamp")), "Duplicate native timestamp");
-            check(fields != null && fields.size() == 4, "Expected three podium fields and one timestamp row");
-            List<String> winners = new ArrayList<>();
-            for (Object field : fields.subList(0, 3)) {
-                String rendered = replayText((String) field, event, placeholders);
-                String[] parts = rendered.split(";", -1);
-                check(parts.length == 3 && parts[2].equals("true"), "Replay podium field corrupted: " + rendered);
-                winners.add(visible(parts[1]));
-            }
-            String time = replayText((String) fields.get(3), event, placeholders);
-            check(time.equals(";-# <t:1797101160:f>;false"), "Expected the relay time as full-width subtext: " + time);
-            output.add(new Podium(replayText((String) embed.get("Description"), event, placeholders), winners));
+            check(!embed.containsKey("Fields"), "Compact results should not include extra fields");
+            String title = (String) ((Map<?, ?>) embed.get("Title")).get("Text");
+            output.add(new Podium(replayText(title, event, placeholders),
+                replayText((String) embed.get("Description"), event, placeholders)));
         }
     }
 
-    private static void resultsReplay(String source, List<Map<?, ?>> alerts) {
+    private static TournamentEndEvent tournamentEnd(String name) throws ReflectiveOperationException {
+        // 4.9.35 adds a leaderboard argument. The relay reads winners from the captured message.
+        try {
+            return TournamentEndEvent.class.getConstructor(String.class, Map.class).newInstance(name, Map.of());
+        } catch (NoSuchMethodException legacy) {
+            return TournamentEndEvent.class.getConstructor(String.class).newInstance(name);
+        }
+    }
+
+    private static void resultsReplay(String source, List<Map<?, ?>> alerts) throws ReflectiveOperationException {
         List<String> fresh = List.of("Fresh_First", "FreshSecond", ".FreshThird");
         Map<String, String> old = winnerPlaceholders(List.of("OLD_First", "OLD_Second", "OLD_Third"));
-        for (String scenario : List.of("three", "one", "overwrite", "empty", "cancel")) {
+        for (String scenario : List.of("three", "one", "overwrite", "underscores", "empty", "cancel")) {
             List<Podium> output = new ArrayList<>();
+            String tournament = scenario.equals("underscores") ? "_Most_Fish_" : "Most Fish Caught";
             // Replay the ordering established by the recorded 4.9.31 runtime investigation:
             // the end event precedes StopCommands; only completed results produce a relay.
             // These real events and formatters do not establish live scheduling behavior.
-            replayEvent(alerts, new TournamentEndEvent("Most Fish Caught"), old, output);
+            replayEvent(alerts, tournamentEnd(tournament), old, output);
             boolean hasResults = !scenario.equals("empty") && !scenario.equals("cancel");
-            List<String> expected = scenario.equals("one") ? List.of("Fresh_First", "N/A", "N/A") : fresh;
+            List<String> expected = switch (scenario) {
+                case "one" -> List.of("Fresh_First", "N/A", "N/A");
+                case "underscores" -> List.of("_angler_", ".Bed_rock", "__Third__");
+                default -> fresh;
+            };
             if (hasResults) {
-                var captured = relay("[PFP-PLACEHOLDERS-v1]|Most Fish Caught|" + String.join("|", expected),
+                var captured = relay("[PFP-PLACEHOLDERS-v1]|" + tournament + "|" + String.join("|", expected),
                     "private-relay", "test-bot", false);
                 Map<String, String> current = winnerPlaceholders(scenario.equals("overwrite")
                     ? List.of("LATER_TOURNAMENT", "LATER_TOURNAMENT", "LATER_TOURNAMENT") : expected);
@@ -225,14 +238,9 @@ public class VerifyPyroFishingPro {
             }
             String context = source + " " + scenario + " replay";
             check(output.size() == (hasResults ? 1 : 0), context + " emitted " + output.size() + " podiums: " + output);
-            if (hasResults) {
-                Podium podium = output.getFirst();
-                check(podium.winners().equals(expected), context + " expected " + expected + " but rendered " + podium.winners());
-                check(podium.description().contains("`Most Fish Caught` fishing tournament has ended"),
-                    context + " lost the captured tournament name: " + podium.description());
-            }
+            if (hasResults) checkPodium(context, output.getFirst(), tournament, expected);
         }
-        System.out.println("PASS: " + source + " results replay (three, one, overwrite, empty, cancel)");
+        System.out.println("PASS: " + source + " results replay (three, one, overwrite, underscores, empty, cancel)");
     }
 
     public static void main(String[] args) throws Exception {
@@ -245,8 +253,15 @@ public class VerifyPyroFishingPro {
         Map<?, ?> rare = recipe(directory, "rare-fish-catch");
         Map<?, ?> start = recipe(directory, "tournament-start");
         Map<?, ?> end = recipe(directory, "tournament-end");
+        Map<?, ?> results = recipe(directory, "tournament-results");
         Player player = player("_angler_");
+        Player bedrock = player(".bedrock");
         ItemStack named = new FishItem(true, "§bSea_Queen");
+        Map<?, ?> rareEmbed = (Map<?, ?>) rare.get("Embed");
+        check("🎣 Rare fish caught!".equals(((Map<?, ?>) rareEmbed.get("Title")).get("Text")), "Incorrect rare catch title");
+        check("#62C6DE".equals(rareEmbed.get("Color")), "Incorrect rare catch color");
+        check(Boolean.FALSE.equals(rareEmbed.get("Timestamp")), "Duplicate rare catch timestamp");
+        check(!rareEmbed.containsKey("Fields"), "Compact rare catch should not include extra fields");
 
         // Reproduce server-thread type visibility; only JDK types are available to T(...).
         Thread.currentThread().setContextClassLoader(ClassLoader.getPlatformClassLoader());
@@ -258,9 +273,19 @@ public class VerifyPyroFishingPro {
                 boolean expectedRare = List.of("platinum", "mythical", "divine").contains(tier.toLowerCase(java.util.Locale.ROOT));
                 check(qualifies(rare, event) == expectedRare, "Incorrect rare filter for " + tier);
                 for (Map<?, ?> alert : expectedRare ? List.of(all, rare) : List.of(all)) {
+                    long before = System.currentTimeMillis() / 1000;
                     String output = description(alert, event, player.getName());
-                    check(output.contains("`_angler_` caught `Sea_Queen`"), "Fish/player formatting: " + output);
-                    check(output.contains("**" + (hotspot ? "yes" : "no") + "**"), "Incorrect Hotspot output");
+                    if (alert == rare) {
+                        String expected = "**\\_angler\\_** caught `Sea_Queen`\n-# " + tier + " tier · "
+                            + (hotspot ? "Hotspot bonus · " : "");
+                        var time = Pattern.compile(Pattern.quote(expected) + "<t:([0-9]+):f>").matcher(output);
+                        check(time.matches(), "Incorrect rare catch or localized time: " + output);
+                        long seconds = Long.parseLong(time.group(1));
+                        check(seconds >= before && seconds <= System.currentTimeMillis() / 1000, "Incorrect catch time: " + seconds);
+                    } else {
+                        check(output.contains("`_angler_` caught `Sea_Queen`"), "Fish/player formatting: " + output);
+                        check(output.contains("**" + (hotspot ? "yes" : "no") + "**"), "Incorrect Hotspot output");
+                    }
                     check(visible(output).contains("_angler_ caught Sea_Queen"), "Discord-visible names changed");
                 }
             }
@@ -270,8 +295,9 @@ public class VerifyPyroFishingPro {
             check(!qualifies(alert, new PyroFishCatchEvent(player, null, 7, false, named)), "Null tier accepted");
             check(!qualifies(alert, new PyroFishCatchEvent(player, "", 7, false, named)), "Empty tier accepted");
             for (ItemStack missingName : new ItemStack[]{null, new FishItem(false, null), new FishItem(true, null)}) {
-                String output = description(alert, new PyroFishCatchEvent(player, "Mythical", 7, false, missingName), ".bedrock");
-                check(output.contains("`.bedrock` caught `fish #7`"), "Fish-number fallback or Bedrock prefix failed");
+                String output = description(alert, new PyroFishCatchEvent(bedrock, "Mythical", 7, false, missingName), bedrock.getName());
+                String name = alert == rare ? "**.bedrock**" : "`.bedrock`";
+                check(output.contains(name + " caught `fish #7`"), "Fish-number fallback or Bedrock prefix failed: " + output);
             }
             String colored = description(alert, new PyroFishCatchEvent(player, "Mythical", 7, false,
                 new FishItem(true, "§x§f§f§0§0§a§a&lKing's `Fish`")), player.getName());
@@ -279,30 +305,36 @@ public class VerifyPyroFishingPro {
         }
         for (Map<?, ?> alert : List.of(start, end)) {
             boolean isStart = alert == start;
-            for (String name : new String[]{null, "", "   ", "§6MOST_FISH"}) {
-                Event event = isStart ? new TournamentStartEvent(name) : new TournamentEndEvent(name);
+            for (String name : new String[]{null, "", "   ", "§6MOST_FISH", "Most Fish Caught"}) {
+                Event event = isStart ? new TournamentStartEvent(name) : tournamentEnd(name);
                 check(qualifies(alert, event) == (name != null && !name.isBlank()), "Tournament name guard failed");
                 check(!qualifies(isStart ? end : start, event), "Tournament routed to the wrong Recipe");
                 if (name != null && !name.isBlank()) {
                     long before = System.currentTimeMillis() / 1000;
                     String output = description(alert, event, "");
-                    check(output.contains("`MOST_FISH` fishing tournament has " + (isStart ? "started" : "ended")), "Tournament output: " + output);
+                    String clean = name.replace("§6", "");
                     if (isStart) {
                         Map<?, ?> embed = (Map<?, ?>) start.get("Embed");
-                        check("🎣 Fishing tournament started!".equals(((Map<?, ?>) embed.get("Title")).get("Text")), "Missing start icon");
+                        String title = replayText((String) ((Map<?, ?>) embed.get("Title")).get("Text"), event, Map.of());
+                        check(title.equals("🎣 " + clean.replace("_", "\\_")), "Incorrect start title: " + title);
+                        check(visible(title).equals("🎣 " + clean), "Discord-visible start title changed: " + title);
+                        check("#3BA55D".equals(embed.get("Color")), "Start should match the results color");
+                        check(!embed.containsKey("Fields"), "Compact start should not include extra fields");
                         check(Boolean.FALSE.equals(embed.get("Timestamp")), "Duplicate start timestamp");
-                        var time = Pattern.compile("\n\n-# <t:([0-9]+):f>$").matcher(output);
-                        check(time.find(), "Missing start time subtext: " + output);
+                        var time = Pattern.compile("Grab your rod and join in!\n-# Tournament started · <t:([0-9]+):f>").matcher(output);
+                        check(time.matches(), "Incorrect start invitation or localized time: " + output);
                         long seconds = Long.parseLong(time.group(1));
                         check(seconds >= before && seconds <= System.currentTimeMillis() / 1000, "Incorrect start time: " + seconds);
+                    } else {
+                        check(output.contains("`" + clean + "` fishing tournament has ended"), "Tournament output: " + output);
                     }
                 }
                 check(event.getHandlers() == event.getClass().getMethod("getHandlerList").invoke(null), "Invalid handler list");
             }
         }
-        results(directory);
-        resultsReplay("Staged Recipe", List.of(recipe(directory, "tournament-results")));
-        resultsReplay("1MoreBlock Live Profile", resultsAlerts(Path.of(args[2])));
+        checkResults(results);
+        resultsReplay("Staged Recipe", List.of(results));
+        resultsReplay("1MoreBlock Live Profile", checkLiveProfile(Path.of(args[2]), start, results, rare));
         System.out.println("PASS: " + checks + " API, condition, fallback, Discord formatting, and recorded-order replay checks. No server events or Discord messages were sent; replay does not verify live scheduling.");
     }
 }

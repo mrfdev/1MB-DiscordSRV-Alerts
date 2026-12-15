@@ -862,14 +862,13 @@ Alerts:
       Enabled: false
     Embed:
       Enabled: true
-      Color: "#2ecc71"
+      Color: "#3BA55D"
       Title:
-        Text: "🎣 Fishing tournament started!"
-      Description: |
-        The `${#event.getName().replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '')}` fishing tournament has started.
-        Grab your fishing rod and join in!
-
-        -# <t:${T(java.time.Instant).now().getEpochSecond()}:f>
+        Text: >-
+          🎣 ${#event.getName().replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '').replace('_', '\\\\_')}
+      Description: |-
+        Grab your rod and join in!
+        -# Tournament started · <t:${T(java.time.Instant).now().getEpochSecond()}:f>
       Timestamp: false
   # Requires the private pfp-results channel mapping and final StopCommand in
   # docs/pyrofishingpro-tournament-results.md. Replace the simple end Alert.
@@ -892,15 +891,12 @@ Alerts:
       Enabled: true
       Color: "#3BA55D"
       Title:
-        Text: "🎣 Fishing tournament ended"
-      Description: |
-        The `${#event.getMessage().getContentRaw().split('[|]', -1)[1].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '')}` fishing tournament has ended.
-        Thanks for taking part!
-      Fields:
-        - "🥇 1st Place;`${#event.getMessage().getContentRaw().split('[|]', -1)[2].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '')}`;true"
-        - "🥈 2nd Place;`${#event.getMessage().getContentRaw().split('[|]', -1)[3].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '')}`;true"
-        - "🥉 3rd Place;`${#event.getMessage().getContentRaw().split('[|]', -1)[4].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '')}`;true"
-        - ';-# <t:${#event.getMessage().getTimeCreated().toEpochSecond()}:f>;false'
+        Text: >-
+          🎣 ${#event.getMessage().getContentRaw().split('[|]', -1)[1].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '').replace('_', '\\\\_')}
+      # Keep each medal with its name. Four backslashes escape underscores through both formatting passes.
+      Description: |-
+        🥇 **${#event.getMessage().getContentRaw().split('[|]', -1)[2].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '').replace('_', '\\\\_')}** 🥈 ${#event.getMessage().getContentRaw().split('[|]', -1)[3].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '').replace('_', '\\\\_')} 🥉 ${#event.getMessage().getContentRaw().split('[|]', -1)[4].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '').replace('_', '\\\\_')}
+        -# Tournament ended · <t:${#event.getMessage().getTimeCreated().toEpochSecond()}:f>
       Timestamp: false
   - Trigger: me.arsmagica.API.PyroFishCatchEvent
     Async: false
@@ -914,11 +910,10 @@ Alerts:
       Enabled: false
     Embed:
       Enabled: true
-      Color: "#f1c40f"
+      Color: "#62C6DE"
       Title:
-        Text: "Rare fish caught!"
-      Description: |
-        `{name}` caught `${#event.getItemStack() != null && #event.getItemStack().hasItemMeta() && #event.getItemStack().getItemMeta().hasDisplayName() ? #event.getItemStack().getItemMeta().getDisplayName().replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '') : 'fish #' + #event.getFishNumber()}`.
-        Tier: `${#event.getTier()}`
-        Hotspot bonus catch: **${#event.isHotspot() ? 'yes' : 'no'}**
-      Timestamp: true
+        Text: "🎣 Rare fish caught!"
+      Description: |-
+        **${#event.getPlayer().getName().replace('_', '\\\\_')}** caught `${#event.getItemStack() != null && #event.getItemStack().hasItemMeta() && #event.getItemStack().getItemMeta().hasDisplayName() ? #event.getItemStack().getItemMeta().getDisplayName().replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '') : 'fish #' + #event.getFishNumber()}`
+        -# ${#event.getTier()} tier${#event.isHotspot() ? ' · Hotspot bonus' : ''} · <t:${T(java.time.Instant).now().getEpochSecond()}:f>
+      Timestamp: false

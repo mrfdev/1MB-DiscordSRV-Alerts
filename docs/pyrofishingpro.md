@@ -13,7 +13,11 @@ A fifth candidate, [tournament results](../staging/pyrofishingpro/tournament-res
 
 The catch log includes rare catches deliberately. Installing both catch Recipes sends a rare catch to both destinations. Mapping them to the same Discord channel produces two messages for that catch. The log can be busy; install only the rare Recipe if that is the desired volume. Edit its tier allowlist to include Diamond or another tier. Hotspot bonus fish remain separate catch events.
 
-Catch output uses the fish item's display name with legacy Minecraft formatting removed, falling back to its numeric fish number when there is no display name. Player names appear in inline code so underscores remain visible. These Recipes inspect the event synchronously (`Async: false`); DiscordSRV queues Discord delivery. They do not change items, player state, or tournament rewards.
+Both catch Recipes show the fish item's display name without legacy Minecraft formatting. If the item has no display name, they show its fish number. The catch log keeps the player name in inline code and reports the Hotspot status on every catch.
+
+The aqua **🎣 Rare fish caught!** alert shows the player in bold and the full fish name in inline code. A gray line underneath shows the tier and the catch time in the reader's time zone. Only bonus catches include the words “Hotspot bonus”. Both Recipes preserve underscores in player names.
+
+These Recipes inspect the event synchronously (`Async: false`). DiscordSRV queues Discord delivery. They do not change items, player state, or tournament rewards.
 
 ## Compatibility evidence
 
@@ -35,7 +39,9 @@ The [Jobs Reborn integration](https://github.com/Zrips/Jobs/blob/91c1f27e108da18
 | `me.arsmagica.API.TournamentStartEvent` | `getName()` |
 | `me.arsmagica.API.TournamentEndEvent` | `getName()` |
 
-All three extend Bukkit `Event` and provide their own handler lists. None implements `Cancellable` in the inspected build, so `IgnoreCancelled: true` does not create a cancellation guarantee. A catch notification reports the plugin's catch event, not durable inventory delivery. The end event exposes no duration, leaderboard, winner, or reward-delivery flag; the Recipe cannot infer those details or distinguish a forced stop from a natural ending.
+All three extend Bukkit `Event` and provide their own handler lists. None implements `Cancellable` in the inspected 4.9.31 build, so `IgnoreCancelled: true` does not create a cancellation guarantee. A catch notification reports the catch event. It cannot confirm inventory delivery.
+
+In 4.9.31, `TournamentEndEvent` supplies the tournament name without standings. The 4.9.35 JAR checked against the [live installation](../profiles/1moreblock/README.md#fishing-alerts) on 2026-12-15 also exposes `getLeaderboard()`, `getWinners()` and `getScore(String)`. The results Recipe still takes winners from the private message sent after the placeholders update. Neither event version confirms reward delivery.
 
 The author [acknowledged the 4.9.33 legacy-API packaging issue](https://www.spigotmc.org/threads/jobs-reborn.50989/page-315) on 2026-09-04. Installing standalone PyroAPI alongside 4.9.33 does not restore the missing legacy events. The [PyroAPI release notes](https://github.com/PyroTempus/PyroAPI/releases/tag/v1.0.0) explicitly exclude PyroFishingPro support pending its corresponding release. The [new API source](https://github.com/PyroTempus/PyroAPI/tree/fd78f7b9bb0ed7b39adae17ff4d444cd0d097f7d/src/me/PyroAPI/Events/PyroFishingPro) uses different class and accessor names; it is not a drop-in substitute.
 

@@ -2,17 +2,23 @@
 
 The existing three placeholders can supply a tournament podium embed, but the **4.9.31 `TournamentEndEvent` fires before `StopCommands` updates them**. Reading `%onemb_pfp_first%` directly in that event's Alert can announce the previous tournament's winners.
 
-The tested replacement keeps the three `_placeholders set` commands, then sends their current values to a private Discord channel. DiscordSRV's successful-send event triggers the public embed. Its fields read the captured values from that private message, so later placeholder updates cannot change the tournament being announced.
+The tested replacement keeps the three `_placeholders set` commands, then sends their current values to a private Discord channel. DiscordSRV's successful-send event triggers the public embed. Its title and description use the captured values from that private message, so later placeholder updates cannot change the tournament being announced.
 
-This adds one private text message per tournament with results. The [Alert Recipe](../staging/pyrofishingpro/tournament-results.yml) shows a green border, a 🎣 title and three inline medal fields. A full-width subtext row below the medals uses the private message's creation time. Discord displays the date and time in each viewer's time zone. The native embed timestamp is disabled to avoid showing the time twice.
+This adds one private text message per tournament with results. The [Alert Recipe](../staging/pyrofishingpro/tournament-results.yml) uses a green classic embed with 🎣 and the tournament name as its title. The description puts the three medal and player pairs on one line, with the winner in bold. Nonbreaking spaces keep each medal with its name if Discord wraps the line. The second line shows “Tournament ended” and the private message's creation time in each viewer's time zone. The native timestamp is disabled to avoid showing the time twice.
+
+The [start Alert](../staging/pyrofishingpro/tournament-start.yml) matches the podium's green border and 🎣 tournament title. A short invitation sits above “Tournament started” and the localized time when the Alert runs. Discord highlights both timestamps because they use its `<t:…:f>` format.
+
+The compact layout introduced on 2026-12-14 only changes `alerts.yml`. On an installation with the existing results relay, run `/discord reload` to apply it. The original installation steps below cover setting up the relay from scratch.
+
+## Offline checks, 2026-12-15
+
+The [fishing checks](../test-harness/README.md#fishing-results-regression-check) passed all 553 assertions with PyroFishingPro 4.9.31 and again with 4.9.35. Both runs used Paper API 26.2-120, DiscordSRV 1.30.5 build 49 and Oracle Java 27. They checked the three compact fishing layouts against the [Live Profile](../profiles/1moreblock/README.md#fishing-alerts) and replayed the event order observed on 4.9.31. Live delivery of the compact layouts remains unconfirmed.
 
 ## Live delivery, 2026-12-12
 
-The maintainer observed a public three-place podium with the updated title, border and localized time on the [1MoreBlock runtime](../profiles/1moreblock/README.md#live-runtime). This confirms delivery and layout. The screenshot alone cannot establish whether the names match the in-game standings. The timing tests below check which tournament supplies the names.
+The maintainer observed the previous three-field podium with a green border and localized time on the [1MoreBlock runtime](../profiles/1moreblock/README.md#live-runtime). The screenshot confirms delivery of that layout. The timing tests below check which tournament supplies the names.
 
-The [start Alert](../staging/pyrofishingpro/tournament-start.yml) uses the same 🎣 icon and localized subtext. It takes the time when the start Alert runs. Discord highlights both timestamps because they use its `<t:…:f>` format.
-
-The December [offline replay](../test-harness/README.md#fishing-results-regression-check) passed 537 checks on the local 4.9.31 JAR with Paper API 26.2-120, DiscordSRV 1.30.5 build 49 and Oracle Java 27. These include the new titles, timestamps and both copies of the podium Alert.
+The 2026-12-12 replay passed 537 checks on the local 4.9.31 JAR, including the titles, timestamps and both copies of the three-field podium.
 
 ## Follow-up on the stale-winner report, 2026-10-14
 
@@ -83,7 +89,7 @@ Replace the `me.arsmagica.API.TournamentEndEvent` entry with the single `Alerts:
 
 The replacement uses `Channel: global` for the public embed. The private text message triggers `DiscordGuildMessageSentEvent` only after DiscordSRV sends it successfully. The Alert checks the private channel, sending bot, marker, number of values, and absence of unresolved placeholders. Embed messages do not qualify, preventing the output from triggering itself.
 
-The fields deliberately use the captured message values instead of reading `%onemb_*%` again. The placeholders still supply those values in the final StopCommand. Re-reading them when Discord's network request finishes would introduce another timing race.
+The final StopCommand captures the `%onemb_*%` values. Reading them again when Discord's network request finishes would introduce another timing race.
 
 ### 5. Reload DiscordSRV; activate Pyro at the next planned restart
 
@@ -97,10 +103,10 @@ This loads DiscordSRV's channel mapping and replacement Alert. It does not load 
 
 ## Behavior and limits
 
-- One participant produces their name in first place and `N/A` in the other two fields, using the inspected Pyro defaults.
+- One participant produces their name in first place and `N/A` for the other two places, using the inspected Pyro defaults.
 - On the inspected build, an empty tournament and a forced stop through the no-rewards end path skip `StopCommands`. This replacement sends no end/podium embed for those cases, even if old placeholder values still exist.
 - The result does not certify that reward commands delivered their rewards. Pyro runs the end commands as part of its own completion path.
-- Tournament/name values must not contain `|`, `;`, unresolved `%...%` tokens, dollar signs, braces, or line breaks. The Alert rejects these rather than constructing malformed fields. Normal Java names, leading-dot Bedrock names, underscores, and `N/A` were checked.
+- The relay rejects tournament or player names containing `|`, `;`, percent signs, dollar signs, braces, or line breaks. The checks cover Java names, leading-dot Bedrock names, underscores, and `N/A`.
 - Delivery depends on the private message succeeding. There is no persistent retry queue, outage recovery, or exactly-once guarantee in this configuration. Existing DiscordSRV behavior applies.
 - Keep DiscordSRV Alerts debug disabled during ordinary use. The private channel needs no console forwarding for this setup.
 
@@ -124,7 +130,7 @@ An isolated console-only fixture supplied synthetic standings to the installed P
 
 The fixture command completed each assertion in eight seconds. Original failure command: `pfpfixture run baseline-two three`. Final regression commands used `pfpfixture run final-three three`, `final-one one`, `final-empty empty`, `final-cancel cancel`, and `final-overwrite overwrite`.
 
-The [offline harness](../test-harness/verify-pyrofishingpro.mjs) also checks the real DiscordSRV event and expression implementation, destination/author guards, malformed snapshots, field layout, and visible underscore/Bedrock names. It passed **396 checks** across all five Pyro Recipes. These parser checks complement the actual runtime test; they cannot establish event ordering by themselves.
+The September [offline harness](../test-harness/verify-pyrofishingpro.mjs) passed **396 checks** across all five Pyro Recipes. It covered the DiscordSRV event and expression implementation, destination and author checks, malformed snapshots, the original field layout and visible underscore and Bedrock names. The runtime test established event ordering.
 
 The earlier [user-supplied screenshot](../screenshots/pyrofishingpro/tournament-end/placeholder-fields-live.png) establishes the original three-column layout. It does not prove timing: both live test tournaments had the same winner. It is preserved unchanged and is not presented as a screenshot of this replacement trigger.
 

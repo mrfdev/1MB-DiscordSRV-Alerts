@@ -46,9 +46,21 @@ The first-time welcome and departure are built into DiscordSRV. For recovery, ke
 | `MinecraftPlayerFirstJoinMessage` | `#3BA55D` | `➡️ %username% joined the server for the first time` |
 | `MinecraftPlayerLeaveMessage` | `#E89138` | `⬅️ %username% left the server` |
 
+## Fishing alerts
+
+The 2026-12-15 copy of the live `alerts.yml` matched this profile byte for byte. It contains 39 Alerts. These three classic embeds use 🎣 and a grey line with the time in each reader's time zone. Discord highlights the timestamp.
+
+| Recipe | Build | Installed | Layout |
+|---|---|---|---|
+| [Tournament start](../../staging/pyrofishingpro/tournament-start.yml) | `004` | 2026-12-14 | Green border, tournament name and a short invitation |
+| [Tournament results](../../staging/pyrofishingpro/tournament-results.yml) | `004` | 2026-12-14 | Green border, tournament name and a medal row with the winner in bold |
+| [Rare fish catch](../../staging/pyrofishingpro/rare-fish-catch.yml) | `002` | 2026-12-15 | Aqua border, player, full fish name and tier. Only bonus catches show “Hotspot bonus”. |
+
+These layout changes only require `/discord reload` when the results relay is already installed. The [offline checks](../../test-harness/README.md#fishing-results-regression-check) compare all three Alerts with their Recipes. The podium seen in Discord on 2026-12-12 used the previous three-field layout.
+
 ## Fishing-results installation
 
-On 2026-12-12 the maintainer observed a completed tournament in Discord with all three podium places. The start and results Alerts use 🎣 and a grey Discord timestamp in each viewer's time zone. Discord highlights localized timestamps. The [results guide](../../docs/pyrofishingpro-tournament-results.md) covers the timing tests and recovery steps.
+The [results guide](../../docs/pyrofishingpro-tournament-results.md) covers the timing tests and recovery steps.
 
 The 2026-10-14 fishing-results correction was written to the live server files at the maintainer's request: DiscordSRV `config.yml`, DiscordSRV `alerts.yml`, and PyroFishingPro `tournaments.yml`. The live fishing-results Alert matches the definition in this profile. The new Alert replaces the old end-event Alert, which read the previous tournament's winner placeholders. The maintainer subsequently ran `discord reload` and restarted the server; startup completed at 08:37 Europe/Amsterdam on 2026-10-14.
 

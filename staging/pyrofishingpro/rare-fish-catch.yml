@@ -2,7 +2,7 @@
 # Description: Announces Platinum, Mythical, and Divine PyroFishingPro fish catches.
 # Plugin: PyroFishingPro
 # Alert-Version: 3.0.0
-# Alert-Build: 001
+# Alert-Build: 002
 # Status: candidate
 # Authors: mrfloris
 # Credit: PyroTempus for the legacy PyroFishingPro event API
@@ -33,11 +33,10 @@ Alerts:
       Enabled: false
     Embed:
       Enabled: true
-      Color: "#f1c40f"
+      Color: "#62C6DE"
       Title:
-        Text: "Rare fish caught!"
-      Description: |
-        `{name}` caught `${#event.getItemStack() != null && #event.getItemStack().hasItemMeta() && #event.getItemStack().getItemMeta().hasDisplayName() ? #event.getItemStack().getItemMeta().getDisplayName().replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '') : 'fish #' + #event.getFishNumber()}`.
-        Tier: `${#event.getTier()}`
-        Hotspot bonus catch: **${#event.isHotspot() ? 'yes' : 'no'}**
-      Timestamp: true
+        Text: "🎣 Rare fish caught!"
+      Description: |-
+        **${#event.getPlayer().getName().replace('_', '\\\\_')}** caught `${#event.getItemStack() != null && #event.getItemStack().hasItemMeta() && #event.getItemStack().getItemMeta().hasDisplayName() ? #event.getItemStack().getItemMeta().getDisplayName().replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '') : 'fish #' + #event.getFishNumber()}`
+        -# ${#event.getTier()} tier${#event.isHotspot() ? ' · Hotspot bonus' : ''} · <t:${T(java.time.Instant).now().getEpochSecond()}:f>
+      Timestamp: false
