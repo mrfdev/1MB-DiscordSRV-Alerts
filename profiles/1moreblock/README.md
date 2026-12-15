@@ -35,7 +35,8 @@ On 2026-12-12, DiscordSRV registered 39 Alerts on Paper 26.3 build 273 (`f9a9898
 
 The [public alert style guide](../../docs/public-alert-style.md) records the shared colors, compact titles and gray subtext used in the player-facing embeds.
 
-- Player and console broadcasts share a gold announcement header, the message, the sender and local time. Maintenance shows the CMI reason while joining is paused and a green welcome when the server reopens.
+- Player and console broadcasts share a gold border and the 📢 Server announcement header. A fenced `md` block highlights the message. The smaller native footer shows the sender and local time.
+- Maintenance shows the CMI reason while joining is paused and a green welcome when the server reopens.
 - XP boosters put the multiplier or “mcMMO XP is back to normal” in the title. The gray line lists progress commands at the start and the reader's local time at the end.
 - The mcMMO power-level Alert shows three leading skills every 25 levels. Every 100 levels it adds the full profile. Every 1,000 it also replaces the trophy with a crown. These are variations of a single Alert. The standalone skill-level Recipe uses a different trigger condition.
 - Public market messages keep the quantity, item and price together. A custom item still shows its base material. The subtext identifies the seller or both trading partners.
@@ -53,7 +54,9 @@ On 2026-12-15, the maintainer confirmed that a one-minute console boost produced
 
 The [AFK entry](../../alerts/cmi/afk-enter.yml) uses orange (`#E89138`) and a short title like “💤 Alex is AFK”. The [return](../../alerts/cmi/afk-leave.yml) uses green (`#3BA55D`) and “👋 Alex is back after 1h 12m 47s”. The reason field distinguishes automatic AFK from manual AFK and includes a custom reason when given. The embedded AFK headers retain the September test versions.
 
-The [console broadcast](../../alerts/cmi/broadcast-console-command.yml) listens for `ServerCommandEvent` from the server console. Both `cmi broadcast <message>` and `bc <message>` reached Discord on 2026-12-12. On 2026-12-15, `cmi broadcast` also produced the gold “📢 Server announcement” embed with the sender and local time. The [player Alert](../../staging/cmi/broadcast-player-command.yml) uses `PlayerCommandPreprocessEvent` and checks `cmi.command.broadcast` separately.
+The [console broadcast](../../alerts/cmi/broadcast-console-command.yml) listens for `ServerCommandEvent` from the server console. Both `cmi broadcast <message>` and `bc <message>` reached Discord on 2026-12-12. The [player Alert](../../staging/cmi/broadcast-player-command.yml) uses `PlayerCommandPreprocessEvent` and checks `cmi.command.broadcast` separately.
+
+On 2026-12-15, the maintainer confirmed the console layout in Discord. The announcement appeared in blue inside the code block, with “Posted by Console” and the local time in a smaller white footer. The player layout has passed an offline replay and still needs confirmation in Discord.
 
 ## Public join and leave messages
 

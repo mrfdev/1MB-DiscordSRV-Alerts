@@ -2,7 +2,7 @@
 # Description: Mirrors cmi broadcast and bc messages from the server console to Discord.
 # Plugin: CMI
 # Alert-Version: 3.0.0
-# Alert-Build: 006
+# Alert-Build: 007
 # Status: verified
 # Authors: mrfloris
 # Credit: Zrips
@@ -36,8 +36,11 @@ Alerts:
       Author:
         ImageUrl: "{botavatarurl}"
         Name: "📢 Server announcement"
-      # Strip the command once. Keep Markdown, mentions and braces literal through both formatting passes.
+      # Highlight the announcement as an md heading. Separate backticks to keep the code block intact.
       Description: |-
-        ${T(java.util.regex.Matcher).quoteReplacement(#command.trim().replaceFirst("(?i)^(?:cmi\s+broadcast|bc)\s+", "").replace('\','\\' + T(java.lang.Character).toString(8203)).replaceAll('([*_~|`#>\[<])','\\\\$1').replace('@','@' + T(java.lang.Character).toString(8203)).replace('{','\{'))}
-        -# Posted by Console · <t:${T(java.time.Instant).now().getEpochSecond()}:t>
-      Timestamp: false
+        ```md
+        # ${T(java.util.regex.Matcher).quoteReplacement(#command.trim().replaceFirst("(?i)^(?:cmi\s+broadcast|bc)\s+", "").replace('\','\\' + T(java.lang.Character).toString(8203)).replace('`','`' + T(java.lang.Character).toString(8203)).replace('@','@' + T(java.lang.Character).toString(8203)).replace('{','\{'))}
+        ```
+      Footer:
+        Text: "Posted by Console"
+      Timestamp: true
