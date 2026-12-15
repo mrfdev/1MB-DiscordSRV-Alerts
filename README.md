@@ -8,6 +8,7 @@ The collection turns years of standalone snippets, live-server configurations, c
 
 - [Search the Alert catalog](https://mrfdev.github.io/1MB-DiscordSRV-Alerts/)
 - Browse verified Recipes under [`alerts/`](./alerts/)
+- Reuse the [public alert colors and compact layouts](./docs/public-alert-style.md)
 - Download the latest release ZIP or generated `alerts.yml` from [Releases](https://github.com/mrfdev/1MB-DiscordSRV-Alerts/releases)
 
 The catalog follows verified Recipes on `main`. Release downloads are snapshots and can lag behind the catalog.

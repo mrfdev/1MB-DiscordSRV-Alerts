@@ -2,7 +2,7 @@
 # Description: Announces a Minecraft and Discord account link.
 # Plugin: DiscordSRV
 # Alert-Version: 3.0.0
-# Alert-Build: 002
+# Alert-Build: 003
 # Status: candidate
 # Authors: mrfloris
 # Credit: BoredManPlays
@@ -31,10 +31,10 @@ Alerts:
       Enabled: false
     Embed:
       Enabled: true
-      Color: "#5865f2"
+      Color: "#5865F2"
       Author:
-        ImageUrl: "{botavatarurl}"
-        Name: "Account linked"
-        Url: ""
-      Description: "Minecraft player **${#event.getPlayer().getName()}** linked Discord account <@${#event.getUser().getId()}>."
-      Timestamp: true
+        ImageUrl: "{embedavatarurl}"
+        Name: "🔗 ${#event.getPlayer().getName()} linked their Discord"
+      Description: |-
+        <@${#event.getUser().getId()}>
+      Timestamp: false

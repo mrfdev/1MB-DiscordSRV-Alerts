@@ -167,11 +167,15 @@ Alerts:
       - "(#command.split(\"\\s+|$\")[1].equals(\"broadcast\"))"
       - '#player.hasPermission("cmi.command.broadcast") == true'
     Embed:
-      Color: '#000001'
+      Color: "#F2C14E"
       Author:
-        ImageUrl: '{embedavatarurl}'
-        Name: '**BROADCAST**'
-      Description: "`{username} posted:`\n```md\n# ${#allArgs}\n```"
+        ImageUrl: "{embedavatarurl}"
+        Name: "📢 Server announcement"
+      # Strip the command once. Keep Markdown, mentions and braces literal through both formatting passes.
+      Description: |-
+        ${T(java.util.regex.Matcher).quoteReplacement(#command.trim().replaceFirst("(?i)^(?:cmi\s+broadcast|bc)\s+", "").replace('\','\\' + T(java.lang.Character).toString(8203)).replaceAll('([*_~|`#>\[<])','\\\\$1').replace('@','@' + T(java.lang.Character).toString(8203)).replace('{','\{'))}
+        -# Posted by ${#player.getName().replace('_', '\\\\_')} · <t:${T(java.time.Instant).now().getEpochSecond()}:t>
+      Timestamp: false
   # Console broadcasts use ServerCommandEvent, separate from player permissions.
   - Trigger: org.bukkit.event.server.ServerCommandEvent
     Async: false
@@ -185,48 +189,45 @@ Alerts:
       Enabled: false
     Embed:
       Enabled: true
-      Color: "#000001"
+      Color: "#F2C14E"
       Author:
         ImageUrl: "{botavatarurl}"
-        Name: "Broadcast"
-        Url: ""
-      Description: |
-        `CONSOLE posted:`
-        ```md
-        # ${T(java.util.regex.Matcher).quoteReplacement(#command.trim().replaceFirst("(?i)^(?:cmi\s+broadcast|bc)\s+", "").replace('\', '\\'))}
-        ```
-      Timestamp: true
-  - Trigger: [/xprate]
+        Name: "📢 Server announcement"
+      # Strip the command once. Keep Markdown, mentions and braces literal through both formatting passes.
+      Description: |-
+        ${T(java.util.regex.Matcher).quoteReplacement(#command.trim().replaceFirst("(?i)^(?:cmi\s+broadcast|bc)\s+", "").replace('\','\\' + T(java.lang.Character).toString(8203)).replaceAll('([*_~|`#>\[<])','\\\\$1').replace('@','@' + T(java.lang.Character).toString(8203)).replace('{','\{'))}
+        -# Posted by Console · <t:${T(java.time.Instant).now().getEpochSecond()}:t>
+      Timestamp: false
+  # /rate dispatches xprate internally. Match mcMMO's announced global changes once.
+  # Evaluate synchronously while mcMMO still marks the event active during reset.
+  - Trigger: org.bukkit.event.server.BroadcastMessageEvent
+    Async: false
     Channel: global
+    IgnoreCancelled: true
     Conditions:
-      - "!(#command.split(\"\\s+|$\")[1].equals(\"reset\"))"
-      - "!(#command.split(\"\\s+|$\")[1].equals(\"clear\"))"
+      - "!#event.isAsynchronous() and #event.getMessage().replaceAll('(?i)§[0-9a-fk-orx]', '').matches('Global XP Rate is now [0-9]+(?:,[0-9][0-9][0-9])*(?:[.][0-9]+)?x')"
+      - "#plugins['mcMMO'] != null and #plugins['mcMMO'].isXPEventEnabled()"
     Embed:
-      Color: '#000001'
-      Author:
-        ImageUrl: '{embedavatarurl}'
-        Name: '**BOOSTER EVENT**'
-      Description: "```md\n# Server Boosters have been turned on!\n- mcMMO XP Rate is set to: ${#args.get(0)}x\n```\nCommands: `/mctop, /mcrank, /mctop`"
-  - Trigger: [/xprate]
+      Color: "#9B7BEA"
+      Title:
+        Text: "⚡ ${#event.getMessage().replaceAll('(?i)§[0-9a-fk-orx]', '').replaceAll('[^0-9.,]', '')}× mcMMO XP activated!"
+      Description: |-
+        -# /mcstats · /mcrank · /mctop
+      Timestamp: false
+  - Trigger: org.bukkit.event.server.BroadcastMessageEvent
+    Async: false
     Channel: global
+    IgnoreCancelled: true
     Conditions:
-      - "(#command.split(\"\\s+|$\")[1].equals(\"reset\"))"
+      - "!#event.isAsynchronous() and #event.getMessage().replaceAll('(?i)§[0-9a-fk-orx]', '').equals('mcMMO Event Over!')"
+      - "#plugins['mcMMO'] != null and #plugins['mcMMO'].isXPEventEnabled()"
     Embed:
-      Color: '#000001'
-      Author:
-        ImageUrl: '{embedavatarurl}'
-        Name: '**BOOSTER EVENT**'
-      Description: "```md\n# Server Boosters have ended!\n- mcMMO XP Rate has been reset.\n```"
-  - Trigger: [/xprate]
-    Channel: global
-    Conditions:
-      - "(#command.split(\"\\s+|$\")[1].equals(\"clear\"))"
-    Embed:
-      Color: '#000001'
-      Author:
-        ImageUrl: '{embedavatarurl}'
-        Name: '**BOOSTER EVENT**'
-      Description: "```md\n# Server Boosters have ended!\n- mcMMO XP Rate has been reset.\n```"
+      Color: "#E89138"
+      Title:
+        Text: "⏳ mcMMO XP is back to normal"
+      Description: |-
+        -# Booster ended · <t:${T(java.time.Instant).now().getEpochSecond()}:t>
+      Timestamp: false
   - Trigger: org.bukkit.event.player.PlayerCommandPreprocessEvent
     Channel: '1305599210141253633'
     Conditions:
@@ -270,21 +271,16 @@ Alerts:
       AvatarUrl: 'https://omgboards.com/media/1MB-mcMMO-logo.png'
       Name: 'mcMMO'
     Embed:
-      Color: '#869600'
+      Color: '#F2C14E'
       ThumbnailUrl: '{embedavatarurl}'
+      # Show a crown every 1,000 power levels and the full profile every 100.
       Title:
-        Text: '{displayname} made it to power-level `%mcmmo_power_level%`'
+        Text: >-
+          ${Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_power_level%').matches('[1-9][0-9]*000') ? '👑' : '🏆'} {displayname} reached power level `%mcmmo_power_level%`!
         Url: 'https://omgboards.com/threads/260970/'
-      Description: |
-        **Top Skills**
+      Description: |-
         ${T(java.lang.String).join(' | ', T(java.util.Arrays).asList(T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_excavation%'))).substring(1) + '|:mcmmoexcavation: Excavation `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_excavation%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_fishing%'))).substring(1) + '|:mcmmofishing: Fishing `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_fishing%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_herbalism%'))).substring(1) + '|:mcmmoherbalism: Herbalism `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_herbalism%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_mining%'))).substring(1) + '|:mcmmomining: Mining `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_mining%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_woodcutting%'))).substring(1) + '|:mcmmowoodcutting: Woodcutting `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_woodcutting%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_archery%'))).substring(1) + '|:mcmmoarchery: Archery `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_archery%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_axes%'))).substring(1) + '|:mcmmoaxes: Axes `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_axes%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_crossbows%'))).substring(1) + '|:mcmmocrossbows: Crossbows `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_crossbows%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_maces%'))).substring(1) + '|:mcmmomaces: Maces `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_maces%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_swords%'))).substring(1) + '|:mcmmoswords: Swords `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_swords%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_spears%'))).substring(1) + '|:mcmmospears: Spears `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_spears%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_taming%'))).substring(1) + '|:mcmmotaming: Taming `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_taming%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_tridents%'))).substring(1) + '|:mcmmotridents: Tridents `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_tridents%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_unarmed%'))).substring(1) + '|:mcmmounarmed: Unarmed `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_unarmed%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_acrobatics%'))).substring(1) + '|:mcmmoacrobatics: Acrobatics `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_acrobatics%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_alchemy%'))).substring(1) + '|:mcmmoalchemy: Alchemy `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_alchemy%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_repair%'))).substring(1) + '|:mcmmorepair: Repair `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_repair%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_salvage%'))).substring(1) + '|:mcmmosalvage: Salvage `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_salvage%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_smelting%'))).substring(1) + '|:mcmmosmelting: Smelting `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_smelting%') + '`').stream().sorted(T(java.util.Comparator).reverseOrder()).limit(3).collect(T(java.util.stream.Collectors).toList())).replaceAll('[0-9][0-9][0-9][0-9][0-9][0-9][|]', '')}
-
-        **Full Profile**
-        Gathering: :mcmmomining: %mcmmo_level_mining% · :mcmmoexcavation: %mcmmo_level_excavation% · :mcmmofishing: %mcmmo_level_fishing% · :mcmmoherbalism: %mcmmo_level_herbalism% · :mcmmowoodcutting: %mcmmo_level_woodcutting%
-        Utility: :mcmmosmelting: %mcmmo_level_smelting% · :mcmmoacrobatics: %mcmmo_level_acrobatics% · :mcmmosalvage: %mcmmo_level_salvage% · :mcmmorepair: %mcmmo_level_repair% · :mcmmoalchemy: %mcmmo_level_alchemy%
-        Combat: :mcmmoswords: %mcmmo_level_swords% · :mcmmoarchery: %mcmmo_level_archery% · :mcmmotaming: %mcmmo_level_taming% · :mcmmoaxes: %mcmmo_level_axes% · :mcmmounarmed: %mcmmo_level_unarmed% · :mcmmotridents: %mcmmo_level_tridents% · :mcmmocrossbows: %mcmmo_level_crossbows% · :mcmmomaces: %mcmmo_level_maces% · :mcmmospears: %mcmmo_level_spears%
-
-        -# Progress: /mcstats · /mcrank · /mctop · /mcstats discord
+        ${Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_power_level%').matches('[1-9][0-9]*00') ? T(java.lang.String).join(T(java.lang.Character).toString(10), '**Full Profile**', 'Gathering: :mcmmomining: %mcmmo_level_mining% · :mcmmoexcavation: %mcmmo_level_excavation% · :mcmmofishing: %mcmmo_level_fishing% · :mcmmoherbalism: %mcmmo_level_herbalism% · :mcmmowoodcutting: %mcmmo_level_woodcutting%', 'Utility: :mcmmosmelting: %mcmmo_level_smelting% · :mcmmoacrobatics: %mcmmo_level_acrobatics% · :mcmmosalvage: %mcmmo_level_salvage% · :mcmmorepair: %mcmmo_level_repair% · :mcmmoalchemy: %mcmmo_level_alchemy%', 'Combat: :mcmmoswords: %mcmmo_level_swords% · :mcmmoarchery: %mcmmo_level_archery% · :mcmmotaming: %mcmmo_level_taming% · :mcmmoaxes: %mcmmo_level_axes% · :mcmmounarmed: %mcmmo_level_unarmed% · :mcmmotridents: %mcmmo_level_tridents% · :mcmmocrossbows: %mcmmo_level_crossbows% · :mcmmomaces: %mcmmo_level_maces% · :mcmmospears: %mcmmo_level_spears%', '') : ''}-# Progress: /mcstats · /mcrank · /mctop · /mcstats discord
   - Trigger: org.bukkit.event.player.PlayerCommandPreprocessEvent
     Channel: '1182983665412755507'
     Conditions:
@@ -440,13 +436,13 @@ Alerts:
   - Trigger: github.scarsz.discordsrv.api.events.AccountLinkedEvent
     Channel: global
     Embed:
-      Color: '#2496f8'
+      Color: "#5865F2"
       Author:
-        ImageUrl: '{embedavatarurl}'
-        Name: '{username}'
-      Description: |
-        Discord account: <@${#discordsrv.accountLinkManager.getDiscordId(player.uniqueId)}>
-      Timestamp: true
+        ImageUrl: "{embedavatarurl}"
+        Name: "🔗 ${#event.getPlayer().getName()} linked their Discord"
+      Description: |-
+        <@${#event.getUser().getId()}>
+      Timestamp: false
   # Global channel: player-join event (without ip, etc)
   - Trigger: org.bukkit.event.player.PlayerJoinEvent
     Channel: global
@@ -473,17 +469,13 @@ Alerts:
       - "(#command.split(\"\\s+|$\")[1].equals(\"maintenance\"))"
       - "(#command.split(\"\\s+|$\")[2].equals(\"true\"))"
     Embed:
-      Color: '#869600'
-      ThumbnailUrl: 'https://cdn.discordapp.com/attachments/895784266976329739/979217380431507516/road-works.png'
+      Color: "#E89138"
       Title:
-        Text: 'The Server is now in Maintenance Mode'
-        Url: ''
-      Description: '_We are oiling up the gears so the server runs a bit smoother_'
-      Fields:
-        - 'Reason:;%cmi_maintenance_message%;false'
-        - 'Please note;Players cannot join during this time;false'
-      Footer:
-        Text: 'Thank you for your patience, we will be back soon.'
+        Text: "🛠️ Maintenance in progress"
+      Description: |-
+        %cmi_maintenance_message%
+        -# Joining paused · <t:${T(java.time.Instant).now().getEpochSecond()}:t>
+      Timestamp: false
 
   - Trigger: org.bukkit.event.player.PlayerCommandPreprocessEvent
     Channel: global
@@ -494,15 +486,13 @@ Alerts:
       - "(#command.split(\"\\s+|$\")[1].equals(\"maintenance\"))"
       - "!(#command.split(\"\\s+|$\")[2].equals(\"true\"))"
     Embed:
-      Color: '#869600'
-      ThumbnailUrl: 'https://cdn.discordapp.com/attachments/895784266976329739/979217380431507516/road-works.png'
+      Color: "#3BA55D"
       Title:
-        Text: 'Maintenance has Completed!'
-        Url: ''
-      Description: 'Sorry that it took a minute. But the server is open now.'
-      Fields:
-        - 'We are back from:;%cmi_maintenance_message%;false'
-        - 'Are you the first?;Players can join again!;false'
+        Text: "✅ We're back online!"
+      Description: |-
+        Maintenance is complete. Come join us!
+        -# Server reopened · <t:${T(java.time.Instant).now().getEpochSecond()}:t>
+      Timestamp: false
 
   # CMI CMIEventCommandEvent
   # - Trigger: CMIEventCommandEvent
@@ -529,26 +519,29 @@ Alerts:
         Name: '🥾 %cmi_user_nameplate_prefix% ${#event.getPlayer().getDisplayName()}'
       Description: '**Kick reason:** ${#event.getReason()}'
 
-  # 1MoreBlock.com PlayerShopGUI+ alert Version 0.3.1, build 038 - /ah sell (public put on market) logging
+  # 1MoreBlock.com PlayerShopGUI+ alert Version 0.3.1, build 039 - /ah sell (public put on market) logging
   - Trigger: net.brcdev.playershopgui.event.CreateItemLotEvent
     Channel: global
     Embed:
-      Color: '#000001'
-      ThumbnailUrl: "https://mineskin.eu/avatar/${#event.getPlayer().getName()}"
-      Author:
-        ImageUrl: 'https://omgboards.com/dmrkt.png'
-        Name: '1MB Global /market'
-      Description: "Player `${#event.getPlayer().getName()}` put an item up for sale:\n### `${#event.getQuantity()}`x `${(#event.getItemStack().getItemMeta().displayName() == null) ? T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).builder().flattener(T(io.papermc.paper.text.PaperComponents).flattener()).build().serialize(T(net.kyori.adventure.text.Component).translatable(#event.getItemStack().translationKey())) : ((T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).plainText().serialize(#event.getItemStack().getItemMeta().displayName()).length() > 25) ? T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).plainText().serialize(#event.getItemStack().getItemMeta().displayName()).substring(0, 23) + '...' : T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).plainText().serialize(#event.getItemStack().getItemMeta().displayName())) + ' (' + T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).builder().flattener(T(io.papermc.paper.text.PaperComponents).flattener()).build().serialize(T(net.kyori.adventure.text.Component).translatable(#event.getItemStack().translationKey())) + ')'}` for $`${#event.getPrice()}`."
+      Color: "#62C6DE"
+      Title:
+        Text: "🏷️ New market listing"
+      Description: |-
+        **${#event.getQuantity()}× ${T(java.util.regex.Matcher).quoteReplacement(((#event.getItemStack().getItemMeta().displayName() == null) ? T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).builder().flattener(T(io.papermc.paper.text.PaperComponents).flattener()).build().serialize(T(net.kyori.adventure.text.Component).translatable(#event.getItemStack().translationKey())) : ((T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).plainText().serialize(#event.getItemStack().getItemMeta().displayName()).length() > 25) ? T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).plainText().serialize(#event.getItemStack().getItemMeta().displayName()).substring(0, 23) + '...' : T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).plainText().serialize(#event.getItemStack().getItemMeta().displayName())) + ' (' + T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).builder().flattener(T(io.papermc.paper.text.PaperComponents).flattener()).build().serialize(T(net.kyori.adventure.text.Component).translatable(#event.getItemStack().translationKey())) + ')').replace('\','\\' + T(java.lang.Character).toString(8203)).replaceAll('([*_~|`#>\[<])','\\\\$1').replace('@','@' + T(java.lang.Character).toString(8203)).replace('{','\{'))}** · `$${new java.text.DecimalFormat('#,##0.################', T(java.text.DecimalFormatSymbols).getInstance(T(java.util.Locale).US)).format(#event.getPrice())}`
+        -# Listed by ${#event.getPlayer().getName().replace('_', '\\\\_')} · /market
+      Timestamp: false
 
-  # 1MoreBlock.com PlayerShopGUI+ alert Version 0.3.1, build 038 - /ah (public buy from market) logging
+  # 1MoreBlock.com PlayerShopGUI+ alert Version 0.3.1, build 039 - /ah (public buy from market) logging
   - Trigger: net.brcdev.playershopgui.event.PurchaseItemLotEvent
     Channel: global
     Embed:
-      Color: '#000001'
-      Author:
-        ImageUrl: 'https://omgboards.com/dmrkt.png'
-        Name: '1MB Global /market'
-      Description: "Player **`${#event.getBuyer().getName()}`** bought `${#event.getQuantity()}`x `${(#event.getItemStack().getItemMeta().displayName() == null) ? T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).builder().flattener(T(io.papermc.paper.text.PaperComponents).flattener()).build().serialize(T(net.kyori.adventure.text.Component).translatable(#event.getItemStack().translationKey())) : ((T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).plainText().serialize(#event.getItemStack().getItemMeta().displayName()).length() > 25) ? T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).plainText().serialize(#event.getItemStack().getItemMeta().displayName()).substring(0, 23) + '...' : T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).plainText().serialize(#event.getItemStack().getItemMeta().displayName())) + ' (' + T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).builder().flattener(T(io.papermc.paper.text.PaperComponents).flattener()).build().serialize(T(net.kyori.adventure.text.Component).translatable(#event.getItemStack().translationKey())) + ')'}` from `${#event.getSeller().getName()}` for $`${#event.getShopItem().getPrice()}`."
+      Color: "#3BA55D"
+      Title:
+        Text: "🛒 Market purchase"
+      Description: |-
+        **${#event.getQuantity()}× ${T(java.util.regex.Matcher).quoteReplacement(((#event.getItemStack().getItemMeta().displayName() == null) ? T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).builder().flattener(T(io.papermc.paper.text.PaperComponents).flattener()).build().serialize(T(net.kyori.adventure.text.Component).translatable(#event.getItemStack().translationKey())) : ((T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).plainText().serialize(#event.getItemStack().getItemMeta().displayName()).length() > 25) ? T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).plainText().serialize(#event.getItemStack().getItemMeta().displayName()).substring(0, 23) + '...' : T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).plainText().serialize(#event.getItemStack().getItemMeta().displayName())) + ' (' + T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).builder().flattener(T(io.papermc.paper.text.PaperComponents).flattener()).build().serialize(T(net.kyori.adventure.text.Component).translatable(#event.getItemStack().translationKey())) + ')').replace('\','\\' + T(java.lang.Character).toString(8203)).replaceAll('([*_~|`#>\[<])','\\\\$1').replace('@','@' + T(java.lang.Character).toString(8203)).replace('{','\{'))}** · `$${new java.text.DecimalFormat('#,##0.################', T(java.text.DecimalFormatSymbols).getInstance(T(java.util.Locale).US)).format(#event.getShopItem().getPrice())}`
+        -# ${#event.getBuyer().getName().replace('_', '\\\\_')} bought from ${#event.getSeller().getName().replace('_', '\\\\_')} · /market
+      Timestamp: false
 
   # 1MoreBlock.com PlayerShopGUI+ Version 0.3.1, build 038 - internal /ah sell logging
   - Trigger: net.brcdev.playershopgui.event.CreateItemLotEvent
@@ -599,17 +592,19 @@ Alerts:
         `/tppos ${#event.getResult().getPlayer().getLocation().getBlockX()} ${#event.getResult().getPlayer().getLocation().getBlockY()} ${#event.getResult().getPlayer().getLocation().getBlockZ()} ${#event.getResult().getPlayer().getLocation().getWorld().getName()}`
       Timestamp: true
 
-  # 1MoreBlock.com CMI /nick change alert version 0.2.5 build 021
+  # 1MoreBlock.com CMI /nick change alert version 0.2.5 build 022
   # credits: mrfloris with some great help from DiscordSRV community members
   # published here:
   - Trigger: com.Zrips.CMI.events.CMIPlayerNickNameChangeEvent
     Channel: global
     Embed:
-      Color: '#ff0000'
+      Color: "#5865F2"
       Author:
-        ImageUrl: 'https://crafatar.com/avatars/${#event.getUser().getPlayer().getUniqueId()}?overlay'
-        Name: '/nick'
-      Description: 'Player **`${#event.getUser().getPlayer().getName()}`** has changed their name to: `${#event.getNickName()}`'
+        ImageUrl: "https://crafatar.com/avatars/${#event.getUser().getPlayer().getUniqueId()}?overlay"
+        Name: "✏️ ${#event.getUser().getPlayer().getName()} changed their nickname"
+      Description: |-
+        ${#event.getNickName() == null or #event.getNickName().isBlank() ? 'Nickname cleared' : '`' + T(java.util.regex.Matcher).quoteReplacement(#event.getNickName().replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '').replace('\', '\\').replace('{', '\{')) + '`'}
+      Timestamp: false
   - Trigger: org.bukkit.event.player.PlayerCommandPreprocessEvent
     Channel: '1305599210141253633'
     Conditions:
@@ -912,8 +907,8 @@ Alerts:
       Enabled: true
       Color: "#62C6DE"
       Title:
-        Text: "🎣 Rare fish caught!"
+        Text: >-
+          🎣 ${#event.getPlayer().getName().replace('_', '\\\\_')} caught ${#event.getItemStack() != null && #event.getItemStack().hasItemMeta() && #event.getItemStack().getItemMeta().hasDisplayName() ? T(java.util.regex.Matcher).quoteReplacement(#event.getItemStack().getItemMeta().getDisplayName().replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '').replaceAll('([*_~|])', '\\\\$1')) : 'fish #' + #event.getFishNumber()}!
       Description: |-
-        **${#event.getPlayer().getName().replace('_', '\\\\_')}** caught `${#event.getItemStack() != null && #event.getItemStack().hasItemMeta() && #event.getItemStack().getItemMeta().hasDisplayName() ? #event.getItemStack().getItemMeta().getDisplayName().replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '') : 'fish #' + #event.getFishNumber()}`
-        -# ${#event.getTier()} tier${#event.isHotspot() ? ' · Hotspot bonus' : ''} · <t:${T(java.time.Instant).now().getEpochSecond()}:f>
+        -# ${#event.getTier()} tier${#event.isHotspot() ? ' · Hotspot bonus' : ''} · <t:${T(java.time.Instant).now().getEpochSecond()}:t>
       Timestamp: false

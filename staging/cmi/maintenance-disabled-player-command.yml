@@ -2,7 +2,7 @@
 # Description: Announces when a permitted player disables CMI maintenance mode.
 # Plugin: CMI
 # Alert-Version: 3.0.0
-# Alert-Build: 001
+# Alert-Build: 002
 # Status: candidate
 # Authors: mrfloris
 # Credit: Zrips
@@ -31,13 +31,10 @@ Alerts:
       Enabled: false
     Embed:
       Enabled: true
-      Color: "#4dd77a"
-      ThumbnailUrl: "{botavatarurl}"
+      Color: "#3BA55D"
       Title:
-        Text: "Server maintenance has completed"
-        Url: ""
-      Description: "The server is open again. Thank you for your patience."
-      Footer:
-        Text: "Welcome back."
-        IconUrl: ""
-      Timestamp: true
+        Text: "✅ We're back online!"
+      Description: |-
+        Maintenance is complete. Come join us!
+        -# Server reopened · <t:${T(java.time.Instant).now().getEpochSecond()}:t>
+      Timestamp: false

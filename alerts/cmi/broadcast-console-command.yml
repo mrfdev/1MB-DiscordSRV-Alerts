@@ -2,7 +2,7 @@
 # Description: Mirrors cmi broadcast and bc messages from the server console to Discord.
 # Plugin: CMI
 # Alert-Version: 3.0.0
-# Alert-Build: 005
+# Alert-Build: 006
 # Status: verified
 # Authors: mrfloris
 # Credit: Zrips
@@ -32,14 +32,12 @@ Alerts:
       Enabled: false
     Embed:
       Enabled: true
-      Color: "#000001"
+      Color: "#F2C14E"
       Author:
         ImageUrl: "{botavatarurl}"
-        Name: "Broadcast"
-        Url: ""
-      Description: |
-        `CONSOLE posted:`
-        ```md
-        # ${T(java.util.regex.Matcher).quoteReplacement(#command.trim().replaceFirst("(?i)^(?:cmi\s+broadcast|bc)\s+", "").replace('\', '\\'))}
-        ```
-      Timestamp: true
+        Name: "📢 Server announcement"
+      # Strip the command once. Keep Markdown, mentions and braces literal through both formatting passes.
+      Description: |-
+        ${T(java.util.regex.Matcher).quoteReplacement(#command.trim().replaceFirst("(?i)^(?:cmi\s+broadcast|bc)\s+", "").replace('\','\\' + T(java.lang.Character).toString(8203)).replaceAll('([*_~|`#>\[<])','\\\\$1').replace('@','@' + T(java.lang.Character).toString(8203)).replace('{','\{'))}
+        -# Posted by Console · <t:${T(java.time.Instant).now().getEpochSecond()}:t>
+      Timestamp: false

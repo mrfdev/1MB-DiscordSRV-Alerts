@@ -12,7 +12,7 @@ The compact layout introduced on 2026-12-14 only changes `alerts.yml`. On an ins
 
 ## Offline checks, 2026-12-15
 
-The [fishing checks](../test-harness/README.md#fishing-results-regression-check) passed all 553 assertions with PyroFishingPro 4.9.31 and again with 4.9.35. Both runs used Paper API 26.2-120, DiscordSRV 1.30.5 build 49 and Oracle Java 27. They checked the three compact fishing layouts against the [Live Profile](../profiles/1moreblock/README.md#fishing-alerts) and replayed the event order observed on 4.9.31. Live delivery of the compact layouts remains unconfirmed.
+The [fishing checks](../test-harness/README.md#fishing-results-regression-check) passed all 596 assertions with PyroFishingPro 4.9.31 and again with 4.9.35 after the rare catch title update. Both runs used Paper API 26.2-120, DiscordSRV 1.30.5 build 49 and Oracle Java 27. They checked the three fishing layouts against the [Live Profile](../profiles/1moreblock/README.md#fishing-alerts) and replayed the event order observed on 4.9.31. The compact podium still needs confirmation in Discord.
 
 ## Live delivery, 2026-12-12
 

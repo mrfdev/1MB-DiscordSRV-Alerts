@@ -2,7 +2,7 @@
 # Description: Announces a CMI player nickname change.
 # Plugin: CMI
 # Alert-Version: 3.0.0
-# Alert-Build: 002
+# Alert-Build: 003
 # Status: candidate
 # Authors: mrfloris
 # Credit: Zrips
@@ -31,9 +31,10 @@ Alerts:
       Enabled: false
     Embed:
       Enabled: true
-      Color: "#ff0000"
+      Color: "#5865F2"
       Author:
         ImageUrl: "https://crafatar.com/avatars/${#event.getUser().getPlayer().getUniqueId()}?overlay"
-        Name: "/nick"
-        Url: ""
-      Description: "Player **`${#event.getUser().getPlayer().getName()}`** has changed their name to: `${#event.getNickName()}`"
+        Name: "✏️ ${#event.getUser().getPlayer().getName()} changed their nickname"
+      Description: |-
+        ${#event.getNickName() == null or #event.getNickName().isBlank() ? 'Nickname cleared' : '`' + T(java.util.regex.Matcher).quoteReplacement(#event.getNickName().replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '').replace('\', '\\').replace('{', '\{')) + '`'}
+      Timestamp: false

@@ -11,7 +11,7 @@ Verified-Runtime:
     Artifact: DiscordSRV-Build-1.30.5.jar
     Source: https://github.com/DiscordSRV/DiscordSRV/releases/tag/v1.30.5
 
-# Local JAR versions checked on 2026-12-12. Use the plugin descriptor when filenames differ.
+# Local JAR versions checked on 2026-12-15. Use the plugin descriptor when filenames differ.
 Available-Test-Plugins:
   - Name: CMI
     Version: "9.8.9.9"

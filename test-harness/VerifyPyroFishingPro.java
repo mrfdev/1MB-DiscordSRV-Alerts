@@ -177,6 +177,23 @@ public class VerifyPyroFishingPro {
         return result;
     }
 
+    private static void checkRareCatch(Map<?, ?> alert, PyroFishCatchEvent event, String fish) {
+        Map<?, ?> embed = (Map<?, ?>) alert.get("Embed");
+        String title = replayText((String) ((Map<?, ?>) embed.get("Title")).get("Text"), event, Map.of());
+        String player = event.getPlayer().getName();
+        String expected = "🎣 " + player + " caught " + fish + "!";
+        check(title.equals(expected.replace("_", "\\_")), "Incorrect rare catch title: " + title);
+        check(visible(title).equals(expected), "Discord-visible catch changed: " + title);
+
+        long before = System.currentTimeMillis() / 1000;
+        String output = description(alert, event, player);
+        String subtext = "-# " + event.getTier() + " tier · " + (event.isHotspot() ? "Hotspot bonus · " : "");
+        var time = Pattern.compile(Pattern.quote(subtext) + "<t:([0-9]+):t>").matcher(output);
+        check(time.matches(), "Incorrect rare catch subtext or local time: " + output);
+        long seconds = Long.parseLong(time.group(1));
+        check(seconds >= before && seconds <= System.currentTimeMillis() / 1000, "Incorrect catch time: " + seconds);
+    }
+
     private record Podium(String title, String description) {}
 
     private static void checkPodium(String context, Podium podium, String tournament, List<String> winners) {
@@ -258,13 +275,16 @@ public class VerifyPyroFishingPro {
         Player bedrock = player(".bedrock");
         ItemStack named = new FishItem(true, "§bSea_Queen");
         Map<?, ?> rareEmbed = (Map<?, ?>) rare.get("Embed");
-        check("🎣 Rare fish caught!".equals(((Map<?, ?>) rareEmbed.get("Title")).get("Text")), "Incorrect rare catch title");
         check("#62C6DE".equals(rareEmbed.get("Color")), "Incorrect rare catch color");
         check(Boolean.FALSE.equals(rareEmbed.get("Timestamp")), "Duplicate rare catch timestamp");
-        check(!rareEmbed.containsKey("Fields"), "Compact rare catch should not include extra fields");
+        check(!rareEmbed.containsKey("Fields") && !rareEmbed.containsKey("Footer"), "Unexpected extra catch details");
 
         // Reproduce server-thread type visibility; only JDK types are available to T(...).
         Thread.currentThread().setContextClassLoader(ClassLoader.getPlatformClassLoader());
+        checkRareCatch(rare, new PyroFishCatchEvent(player("Alex"), "Platinum", 7, false,
+            new FishItem(true, "Rouge Fish")), "Rouge Fish");
+        checkRareCatch(rare, new PyroFishCatchEvent(player("Long_Fisher_Name"), "Divine", 7, true,
+            new FishItem(true, "§b🐟 Epic Player Fish - Sea_Lion")), "🐟 Epic Player Fish - Sea_Lion");
         for (String tier : List.of("Bronze", "Silver", "Gold", "Diamond", "Platinum", "Mythical", "Divine", "mYtHiCaL", "Unknown")) {
             for (boolean hotspot : List.of(false, true)) {
                 PyroFishCatchEvent event = new PyroFishCatchEvent(player, tier, 7, hotspot, named);
@@ -272,37 +292,28 @@ public class VerifyPyroFishingPro {
                 check(qualifies(all, event), "Custom catch rejected: " + tier);
                 boolean expectedRare = List.of("platinum", "mythical", "divine").contains(tier.toLowerCase(java.util.Locale.ROOT));
                 check(qualifies(rare, event) == expectedRare, "Incorrect rare filter for " + tier);
-                for (Map<?, ?> alert : expectedRare ? List.of(all, rare) : List.of(all)) {
-                    long before = System.currentTimeMillis() / 1000;
-                    String output = description(alert, event, player.getName());
-                    if (alert == rare) {
-                        String expected = "**\\_angler\\_** caught `Sea_Queen`\n-# " + tier + " tier · "
-                            + (hotspot ? "Hotspot bonus · " : "");
-                        var time = Pattern.compile(Pattern.quote(expected) + "<t:([0-9]+):f>").matcher(output);
-                        check(time.matches(), "Incorrect rare catch or localized time: " + output);
-                        long seconds = Long.parseLong(time.group(1));
-                        check(seconds >= before && seconds <= System.currentTimeMillis() / 1000, "Incorrect catch time: " + seconds);
-                    } else {
-                        check(output.contains("`_angler_` caught `Sea_Queen`"), "Fish/player formatting: " + output);
-                        check(output.contains("**" + (hotspot ? "yes" : "no") + "**"), "Incorrect Hotspot output");
-                    }
-                    check(visible(output).contains("_angler_ caught Sea_Queen"), "Discord-visible names changed");
-                }
+                if (expectedRare) checkRareCatch(rare, event, "Sea_Queen");
+                String output = description(all, event, player.getName());
+                check(output.contains("`_angler_` caught `Sea_Queen`"), "Fish/player formatting: " + output);
+                check(output.contains("**" + (hotspot ? "yes" : "no") + "**"), "Incorrect Hotspot output");
+                check(visible(output).contains("_angler_ caught Sea_Queen"), "Discord-visible names changed");
             }
         }
         for (Map<?, ?> alert : List.of(all, rare)) {
             check(!qualifies(alert, new PyroFishCatchEvent(null, "Mythical", 7, false, named)), "Null player accepted");
             check(!qualifies(alert, new PyroFishCatchEvent(player, null, 7, false, named)), "Null tier accepted");
             check(!qualifies(alert, new PyroFishCatchEvent(player, "", 7, false, named)), "Empty tier accepted");
-            for (ItemStack missingName : new ItemStack[]{null, new FishItem(false, null), new FishItem(true, null)}) {
-                String output = description(alert, new PyroFishCatchEvent(bedrock, "Mythical", 7, false, missingName), bedrock.getName());
-                String name = alert == rare ? "**.bedrock**" : "`.bedrock`";
-                check(output.contains(name + " caught `fish #7`"), "Fish-number fallback or Bedrock prefix failed: " + output);
-            }
-            String colored = description(alert, new PyroFishCatchEvent(player, "Mythical", 7, false,
-                new FishItem(true, "§x§f§f§0§0§a§a&lKing's `Fish`")), player.getName());
-            check(colored.contains("`King's Fish`"), "Hex color/backtick formatting: " + colored);
         }
+        for (ItemStack missingName : new ItemStack[]{null, new FishItem(false, null), new FishItem(true, null)}) {
+            var event = new PyroFishCatchEvent(bedrock, "Mythical", 7, false, missingName);
+            checkRareCatch(rare, event, "fish #7");
+            check(description(all, event, bedrock.getName()).contains("`.bedrock` caught `fish #7`"),
+                "Fish-number fallback or Bedrock prefix failed");
+        }
+        var colored = new PyroFishCatchEvent(player, "Mythical", 7, false,
+            new FishItem(true, "§x§f§f§0§0§a§a&lKing's `Fish`"));
+        checkRareCatch(rare, colored, "King's Fish");
+        check(description(all, colored, player.getName()).contains("`King's Fish`"), "Hex color/backtick formatting");
         for (Map<?, ?> alert : List.of(start, end)) {
             boolean isStart = alert == start;
             for (String name : new String[]{null, "", "   ", "§6MOST_FISH", "Most Fish Caught"}) {

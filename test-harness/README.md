@@ -39,6 +39,12 @@ Run `node test-harness/verify-afk-durations.mjs`. An optional first argument sel
 
 Durations omit zero units, so 76 minutes and 15 seconds becomes `1h 16m 15s`, exactly one day becomes `1d`, and anything under one second displays as `0s`. Nonbreaking spaces (U+00A0) keep `after` and the duration together when the title wraps. The check covers sub-second truncation, unit boundaries, multi-day absences, and the separators. Existing Screenshot Examples predate the compact titles. Confirm wrapping in Discord when capturing updated examples.
 
+### mcMMO booster regression check
+
+Run `node test-harness/verify-mcmmo-boosters.mjs` to replay mcMMO's English broadcast messages. An optional first argument selects the Test Server directory and a second selects the profile YAML. The fixture uses Paper broadcast events, a simulated mcMMO XP event flag and DiscordSRV's expression evaluator and embed builder.
+
+The console and player cases share the same broadcast input. The replay checks the multiplier, progress commands, end title and localized time, including fractional rates and manual resets. Silent restores and unrelated messages should produce no embed. The fixture runs no commands and sends no messages. See the [Live Profile](../profiles/1moreblock/README.md#mcmmo-boosters) for the status of actual Discord delivery.
+
 ### Fishing-results regression check
 
 Run `node test-harness/verify-pyrofishingpro.mjs /path/to/PyroFishingPro.jar` with the initialized Test Server. An optional second argument selects another server directory. The local JAR is `servers/Paper-26.2/plugins/PyroFishingPro-4.9.32.jar`. Its internal version is 4.9.31.

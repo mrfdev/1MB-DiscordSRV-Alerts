@@ -2,7 +2,7 @@
 # Description: Announces when a permitted player enables CMI maintenance mode.
 # Plugin: CMI
 # Alert-Version: 3.0.0
-# Alert-Build: 001
+# Alert-Build: 002
 # Status: candidate
 # Authors: mrfloris
 # Credit: Zrips
@@ -16,6 +16,7 @@
 # Verified-Paper: unverified
 # Verified-Java: unverified
 # Required-Plugin: CMI 9.8.9.9
+# Required-Plugin: PlaceholderAPI with CMI placeholders enabled
 # Verified-Date: unverified
 
 Alerts:
@@ -31,13 +32,10 @@ Alerts:
       Enabled: false
     Embed:
       Enabled: true
-      Color: "#ffbd5a"
-      ThumbnailUrl: "{botavatarurl}"
+      Color: "#E89138"
       Title:
-        Text: "Server maintenance has started"
-        Url: ""
-      Description: "The server is temporarily unavailable while maintenance is completed."
-      Footer:
-        Text: "Thank you for your patience."
-        IconUrl: ""
-      Timestamp: true
+        Text: "🛠️ Maintenance in progress"
+      Description: |-
+        %cmi_maintenance_message%
+        -# Joining paused · <t:${T(java.time.Instant).now().getEpochSecond()}:t>
+      Timestamp: false

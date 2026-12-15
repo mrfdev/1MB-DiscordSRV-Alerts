@@ -14,26 +14,46 @@ No DiscordSRV bot configuration, account links, credentials, logs, worlds, datab
 
 ## Live runtime
 
-On 2026-12-12, 1MoreBlock **3.14.9** registered **39 Alerts**. The versions below describe that deployment. Individual Recipe headers record the runtime and date of their own verification. The [local Test Server](../../test-harness/dependencies.yml) uses a separate set of dependencies.
+On 2026-12-15, this profile matched the **38 Alerts** in `plugins/DiscordSRV/alerts.yml` on 1MoreBlock **3.14.9**. The table lists the installed versions on that date. Individual Recipe headers record the runtime and date of their own verification. The [local Test Server](../../test-harness/dependencies.yml) has its own dependencies.
 
 | Component | Installed version |
 |---|---|
-| Paper | 26.3 build 273 (`f9a9898`) |
+| Paper | 26.3 build 277 (`1f0289c`) |
 | Oracle Java | 27.0.1.1 |
 | DiscordSRV | 1.30.5 build 49 (`DiscordSRV-Build-1.30.5.jar`, revision `da9e027f`) |
-| CMI / CMILib | 9.8.12.1 / 1.6.1.4 |
+| CMI / CMILib | 9.8.12.2 / 1.6.1.5 |
 | PlaceholderAPI | 2.12.4-DEV-270 |
-| 1MB Library Core / Placeholders | 1.0.4-881 each |
+| 1MB Library Core / Placeholders / Boosters | 1.0.4-884 each |
 | PyroFishingPro / PyroLib | 4.9.35 / 1.6.0 |
 | Jobs Reborn | 5.2.6.7 |
 | mcMMO | 2.3.002-SNAPSHOT |
 | LuckPerms | 5.5.91 |
 
+On 2026-12-12, DiscordSRV registered 39 Alerts on Paper 26.3 build 273 (`f9a9898`) with CMI 9.8.12.1, CMILib 1.6.1.4 and 1MB Library Core and Placeholders 1.0.4-881. The [booster update](#mcmmo-boosters) combined two end Alerts into one.
+
+## Public alert layouts
+
+The [public alert style guide](../../docs/public-alert-style.md) records the shared colors, compact titles and gray subtext used in the player-facing embeds.
+
+- Player and console broadcasts share a gold announcement header, the message, the sender and local time. Maintenance shows the CMI reason while joining is paused and a green welcome when the server reopens.
+- XP boosters put the multiplier or “mcMMO XP is back to normal” in the title. The gray line lists progress commands at the start and the reader's local time at the end.
+- The mcMMO power-level Alert shows three leading skills every 25 levels. Every 100 levels it adds the full profile. Every 1,000 it also replaces the trophy with a crown. These are variations of a single Alert. The standalone skill-level Recipe uses a different trigger condition.
+- Public market messages keep the quantity, item and price together. A custom item still shows its base material. The subtext identifies the seller or both trading partners.
+- Discord links and nickname changes use blue with the player's head and the new account mention or nickname.
+
+## mcMMO boosters
+
+1MB Library Boosters handles both console and player `/rate start mcmmo 1m 2` commands. It dispatches `xprate` internally, so DiscordSRV's command triggers miss that step. The Live Profile listens for mcMMO's [Paper broadcast events](https://jd.papermc.io/paper/26.3/org/bukkit/event/server/BroadcastMessageEvent.html). Keep the standalone `/xprate` [start](../../alerts/mcmmo/xp-rate-start.yml) and [stop](../../alerts/mcmmo/xp-rate-stop.yml) Recipes out of this profile to avoid duplicate posts.
+
+The start and end Alerts match the English messages `Global XP Rate is now 2x` (with a variable multiplier) and `mcMMO Event Over!`. Keep mcMMO event broadcasts and `mcmmo.announce-on-rate-start` enabled. The synchronous checks read mcMMO's XP event flag before reset clears it. Silent restores, unrelated broadcasts and individual skill rate messages are excluded. Recheck the text and flag timing after changing mcMMO versions or language files.
+
+On 2026-12-15, the maintainer confirmed that a one-minute console boost produced both the start and expiry messages in `#server-chat`. That test preceded the two-line layout. The [offline replay](../../test-harness/README.md#mcmmo-booster-regression-check) checks the current start and end embeds. The new layout and delivery after an in-game command still need confirmation in Discord.
+
 ## AFK and broadcasts
 
 The [AFK entry](../../alerts/cmi/afk-enter.yml) uses orange (`#E89138`) and a short title like “💤 Alex is AFK”. The [return](../../alerts/cmi/afk-leave.yml) uses green (`#3BA55D`) and “👋 Alex is back after 1h 12m 47s”. The reason field distinguishes automatic AFK from manual AFK and includes a custom reason when given. The embedded AFK headers retain the September test versions.
 
-The [console broadcast](../../alerts/cmi/broadcast-console-command.yml) listens for `ServerCommandEvent` from the server console. Both `cmi broadcast <message>` and `bc <message>` reached Discord on 2026-12-12. The player Alert uses `PlayerCommandPreprocessEvent` and checks `cmi.command.broadcast` separately.
+The [console broadcast](../../alerts/cmi/broadcast-console-command.yml) listens for `ServerCommandEvent` from the server console. Both `cmi broadcast <message>` and `bc <message>` reached Discord on 2026-12-12. On 2026-12-15, `cmi broadcast` also produced the gold “📢 Server announcement” embed with the sender and local time. The [player Alert](../../staging/cmi/broadcast-player-command.yml) uses `PlayerCommandPreprocessEvent` and checks `cmi.command.broadcast` separately.
 
 ## Public join and leave messages
 
@@ -48,13 +68,13 @@ The first-time welcome and departure are built into DiscordSRV. For recovery, ke
 
 ## Fishing alerts
 
-The 2026-12-15 copy of the live `alerts.yml` matched this profile byte for byte. It contains 39 Alerts. These three classic embeds use 🎣 and a grey line with the time in each reader's time zone. Discord highlights the timestamp.
+These three classic embeds use 🎣 and a grey line with the time in each reader's time zone. The tournaments show the date and time. Rare catches show only the time to keep the player and fish prominent. Discord highlights the timestamp.
 
 | Recipe | Build | Installed | Layout |
 |---|---|---|---|
 | [Tournament start](../../staging/pyrofishingpro/tournament-start.yml) | `004` | 2026-12-14 | Green border, tournament name and a short invitation |
 | [Tournament results](../../staging/pyrofishingpro/tournament-results.yml) | `004` | 2026-12-14 | Green border, tournament name and a medal row with the winner in bold |
-| [Rare fish catch](../../staging/pyrofishingpro/rare-fish-catch.yml) | `002` | 2026-12-15 | Aqua border, player, full fish name and tier. Only bonus catches show “Hotspot bonus”. |
+| [Rare fish catch](../../staging/pyrofishingpro/rare-fish-catch.yml) | `003` | 2026-12-15 | Aqua border and a large “🎣 Player caught Fish!” title. Tier, optional Hotspot bonus and local time sit below. |
 
 These layout changes only require `/discord reload` when the results relay is already installed. The [offline checks](../../test-harness/README.md#fishing-results-regression-check) compare all three Alerts with their Recipes. The podium seen in Discord on 2026-12-12 used the previous three-field layout.
 

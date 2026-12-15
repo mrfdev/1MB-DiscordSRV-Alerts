@@ -15,7 +15,7 @@ The catch log includes rare catches deliberately. Installing both catch Recipes 
 
 Both catch Recipes show the fish item's display name without legacy Minecraft formatting. If the item has no display name, they show its fish number. The catch log keeps the player name in inline code and reports the Hotspot status on every catch.
 
-The aqua **🎣 Rare fish caught!** alert shows the player in bold and the full fish name in inline code. A gray line underneath shows the tier and the catch time in the reader's time zone. Only bonus catches include the words “Hotspot bonus”. Both Recipes preserve underscores in player names.
+The aqua rare catch alert puts the player and fish together in the large title, as in **🎣 Alex caught Rouge Fish!** The gray line below shows the tier and the reader's local time, such as “Platinum tier · 12:53”. Only bonus catches include “Hotspot bonus”. Both Recipes preserve underscores in player names.
 
 These Recipes inspect the event synchronously (`Async: false`). DiscordSRV queues Discord delivery. They do not change items, player state, or tournament rewards.
 
@@ -56,6 +56,8 @@ A reliable implementation needs an authoritative level-change hook, or a separat
 These Recipes remain in `staging/` while the remaining variants below are checked. API inspection and offline expression checks are not runtime verification.
 
 On 2026-09-09, the maintainer confirmed a live custom catch after quoting the destination channel ID. The supplied [custom-catch screenshot](../screenshots/pyrofishingpro/custom-fish-catch/live-catch-and-tournaments.png) shows a Bronze Bubbly Fish with no Hotspot bonus, including the expected player name, fish name, tier, and timestamp. Successful [tournament start](../screenshots/pyrofishingpro/tournament-start/default.png) and [tournament end](../screenshots/pyrofishingpro/tournament-end/default.png) screenshots were also supplied. These observations establish basic delivery; they do not establish rare-tier filtering, Hotspot behavior, or every tournament transition listed below.
+
+On 2026-12-15, the maintainer saw a Platinum catch in Discord with Rare fish catch build `002`. [Build `003`](../staging/pyrofishingpro/rare-fish-catch.yml) moves the catch into the title and shortens the timestamp. The [offline checks](./pyrofishingpro-tournament-results.md#offline-checks-2026-12-15) cover this layout. Its appearance in Discord still needs confirmation.
 
 Run `node test-harness/verify-pyrofishingpro.mjs /path/to/PyroFishingPro.jar` for an offline check against a local JAR. An optional second argument selects another initialized Paper test-server directory. The check uses the collection's exact Paper API target and local DiscordSRV formatter, constructs the real legacy and DiscordSRV event classes, and exercises tier selection, Hotspot catches, missing item names, Minecraft colors, Java/Bedrock names, tournament output, and the result snapshot guards. It rejects missing API classes before compiling and never starts the plugin or sends a Discord message.
 

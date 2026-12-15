@@ -2,7 +2,7 @@
 # Description: Announces an mcMMO xprate reset or clear command from a player or console.
 # Plugin: mcMMO
 # Alert-Version: 3.0.0
-# Alert-Build: 002
+# Alert-Build: 004
 # Status: verified
 # Authors: mrfloris
 # Origin-URL: https://github.com/mrfdev/CMI/blob/master/Resources/Add-ons/discordsrv/alert%20-%20mcmmo%20xprate%20-%20xprate%20stop%20event.yml
@@ -30,15 +30,9 @@ Alerts:
       Enabled: false
     Embed:
       Enabled: true
-      Color: "#000001"
-      Author:
-        ImageUrl: "{botavatarurl}"
-        Name: "mcMMO booster event"
-        Url: ""
-      Description: |
-        ```md
-        # Server boosters have ended
-        - mcMMO XP rate was reset.
-        ```
-        Reset by `${#sender.getName()}`.
-      Timestamp: true
+      Color: "#E89138"
+      Title:
+        Text: "⏳ mcMMO XP is back to normal"
+      Description: |-
+        -# Booster ended · <t:${T(java.time.Instant).now().getEpochSecond()}:t>
+      Timestamp: false
