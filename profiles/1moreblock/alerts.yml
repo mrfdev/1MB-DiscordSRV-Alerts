@@ -234,19 +234,102 @@ Alerts:
       Description: |-
         -# Booster ended · <t:${T(java.time.Instant).now().getEpochSecond()}:t>
       Timestamp: false
-  - Trigger: org.bukkit.event.player.PlayerCommandPreprocessEvent
+  # CMI emits this after player and console bans, including silent bans.
+  - Trigger: com.Zrips.CMI.events.CMIPlayerBanEvent
+    Async: false
     Channel: '1305599210141253633'
     Conditions:
-      - '#player.hasPermission("cmi.command.ban")'
-      - "(#command.split(\"\\s+|$\")[0].equals(\"cmi\"))"
-      - '(#args.size() > 1)'
-      - "(#command.split(\"\\s+|$\")[1].equals(\"ban\"))"
+      - '#event.getUntil() == null'
     Embed:
-      Color: '#000001'
-      Author:
-        ImageUrl: '{embedavatarurl}'
-        Name: '**PLAYER BANNED**'
-      Description: "`{username}` has banned `${#args.get(1)}`\n```\n/${#command}```"
+      Color: '#C53737'
+      Title:
+        Text: 'Permanent ban'
+      Description: |-
+        **Player**  `${#server.getOfflinePlayer(#event.getBanned()).getName() ?: 'Unknown'}`  ·  `${#event.getBanned()}`
+        **Banned by**  `${#event.getBannedBy()?.getName() ?: 'Console'}`
+        **Reason**  `${#event.getBannedBy() == #server.getConsoleSender() and #event.getReason() == 'Hate speech (permanent, CMI ChatFilter)' ? 'Hate speech detected by CMI ChatFilter. Triggering message blocked.' : (#event.getReason() ?: 'No reason supplied').replace('`','’').replace('@','＠').replace('%','％').replace('{','(')}`
+      Timestamp: true
+  - Trigger: com.Zrips.CMI.events.CMIPlayerBanEvent
+    Async: false
+    Channel: '1305599210141253633'
+    Conditions:
+      - '#event.getUntil() != null'
+    Embed:
+      Color: '#DE8429'
+      Title:
+        Text: 'Temporary ban'
+      Description: |-
+        **Player**  `${#server.getOfflinePlayer(#event.getBanned()).getName() ?: 'Unknown'}`  ·  `${#event.getBanned()}`
+        **Banned by**  `${#event.getBannedBy()?.getName() ?: 'Console'}`
+        **Expires**  <t:${T(java.lang.Math).floorDiv(#event.getUntil(), 1000L)}:F> (<t:${T(java.lang.Math).floorDiv(#event.getUntil(), 1000L)}:R>)
+        **Reason**  `${(#event.getReason() ?: 'No reason supplied').replace('`','’').replace('@','＠').replace('%','％').replace('{','(')}`
+      Timestamp: true
+  # The ban events above remain the sole source of punishment log entries.
+  # The two ChatFilter rules send only a quote to this console alias, delayed
+  # three ticks so the staff notice can check the actual permanent ban.
+  - Trigger: '/cfbanstaff'
+    Async: false
+    IgnoreCancelled: false
+    Channel: '1186634863827234836'
+    Conditions:
+      - '#sender == #server.getConsoleSender()'
+      - '#args.size() > 2 and #command.matches("(?s)cfbanstaff [.]?[A-Za-z0-9_]{1,32} ChatFilter(Silent)? .+")'
+      # If both rules match one line, prefer the silent rule for this embed only.
+      # Keep the exclusion in sync with ChatFilter.Deny.faggotword.Regex.
+      - '#args.get(1) == "ChatFilterSilent" or !#command.split(" ",4)[3].matches("(?is).*(?<![A-Za-z0-9_])f(\W|\d|_)*[a@4](\W|\d|_)*g(\W|\d|_)*g(\W|\d|_)*[o0](\W|\d|_)*t([a-z]{0,4})?(?![A-Za-z0-9_]).*")'
+      - >-
+        (#target = #server.getOfflinePlayerIfCached(#args.get(0))) != null
+        and #target.getName() == #args.get(0) and #target.isBanned()
+      - >-
+        (#ban = #server.getBanList(T(io.papermc.paper.ban.BanListType).PROFILE)
+        .getBanEntry(#server.getOfflinePlayerIfCached(#args.get(0)).getPlayerProfile())) != null
+        and #ban.getExpiration() == null
+        and #ban.getReason() == "Hate speech (permanent, CMI ChatFilter)"
+        and #ban.getSource()?.replaceAll("(?i)§[0-9a-fk-orx]","")?.matches("(?i)Server|CONSOLE") == true
+        and (T(java.time.Instant).now().toEpochMilli() - #ban.getCreated().getTime()) between {0L, 10000L}
+    Embed:
+      Color: '#C53737'
+      Title:
+        Text: 'Hate speech detected · Staff review needed'
+      Description: |-
+        CMI permanently banned `${#args.get(0)}` and blocked the triggering message.
+        **Flagged line**  `${(#command.length() > 1024 ? #command.substring(0,1024) + '…' : #command).split(' ',4)[3].replaceAll('[\x00-\x1F\x7F-\x9F\u00AD\u061C\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFEFF]',' ').replace('`','’').replace('@','＠').replace('%','％').replace('{','｛').replace('$','＄').replace('\','＼').replace('<','＜').replace('>','＞').replace(':','：')}`
+
+        Review their earlier public chat. Delete offending messages individually or use `/clearchat` if needed.
+        The 10-minute chat log may include blocked lines.
+        ```bash
+        /cmi info ${#args.get(0)}
+        /co lookup u:${#args.get(0)} t:10m a:chat
+        ```
+      Timestamp: true
+  # CMI consumes this console alias even when it skips an existing mute.
+  # The alias uses only the first argument. ph! keeps player text literal.
+  # Only the tagged console call can quote the flagged line. Neutralize Discord
+  # formatting, placeholders and replacement characters before interpolation.
+  - Trigger: '/cfreview5m'
+    Async: false
+    IgnoreCancelled: false
+    Channel: '1186634863827234836'
+    Conditions:
+      - '#sender == #server.getConsoleSender()'
+      - '#args.size() >= 2 and #command.matches("(?s)cfreview5m [.]?[A-Za-z0-9_]{1,32} ChatFilter( .*)?")'
+    Embed:
+      Color: '#F28C28'
+      Title:
+        Text: 'Chat review · Possible insult'
+      Description: |-
+        **Player**  `${#args.get(0)}`
+        **Flagged line**  `${#args.size() > 2 ? (#command.length() > 1024 ? #command.substring(0,1024) + '…' : #command).split(' ',4)[3].replaceAll('[\x00-\x1F\x7F-\x9F\u00AD\u061C\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFEFF]',' ').replace('`','’').replace('@','＠').replace('%','％').replace('{','｛').replace('$','＄').replace('\','＼').replace('<','＜').replace('>','＞').replace(':','：') : 'See [REVIEW] in game'}`
+
+        Review the chat or PM in context before taking further action.
+        CMI requests a 5-minute shadowmute unless the player is already muted.
+        The 10-minute chat log may include blocked lines. Check PMs only if relevant.
+        ```bash
+        /cmi info ${#args.get(0)}
+        /co lookup u:${#args.get(0)} t:10m a:chat
+        /co lookup u:${#args.get(0)} t:10m a:command f:/cmi msg
+        ```
+      Timestamp: true
   - Trigger: org.bukkit.event.player.PlayerCommandPreprocessEvent
     Channel: '1305599210141253633'
     Conditions:
@@ -260,7 +343,7 @@ Alerts:
         ImageUrl: '{embedavatarurl}'
         Name: '**PLAYER UN-BANNED**'
       Description: "`{username}` has removed the ban on `${#args.get(1)}`\n```\n/${#command}```"
-  - Trigger: [/ban, /unban]
+  - Trigger: [/unban]
     Channel: '1305599210141253633'
     Embed:
       Color: '#000001'
