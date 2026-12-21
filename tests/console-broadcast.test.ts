@@ -24,3 +24,16 @@ it("includes the console broadcast recipe once alongside the permitted player br
     Conditions: expect.arrayContaining([expect.stringContaining("cmi.command.broadcast")])
   }));
 });
+
+it.each([
+  ["alerts/cmi/broadcast-console-command.yml", "Console"],
+  ["staging/cmi/broadcast-player-command.yml", "${#player.getName()}"]
+])("highlights the announcement and keeps attribution in the footer of %s", async (file, sender) => {
+  const { recipe, issues } = await loadRecipe(path.join(REPOSITORY_ROOT, file));
+  expect(issues).toEqual([]);
+  expect(recipe!.alerts[0]!.Embed).toMatchObject({
+    Description: expect.stringMatching(/^```md\n# \$\{[^\n]+\}\n```$/),
+    Footer: { Text: "Posted by " + sender },
+    Timestamp: true
+  });
+});

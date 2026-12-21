@@ -171,11 +171,14 @@ Alerts:
       Author:
         ImageUrl: "{embedavatarurl}"
         Name: "📢 Server announcement"
-      # Strip the command once. Keep Markdown, mentions and braces literal through both formatting passes.
+      # Highlight the announcement as an md heading. Separate backticks to keep the code block intact.
       Description: |-
-        ${T(java.util.regex.Matcher).quoteReplacement(#command.trim().replaceFirst("(?i)^(?:cmi\s+broadcast|bc)\s+", "").replace('\','\\' + T(java.lang.Character).toString(8203)).replaceAll('([*_~|`#>\[<])','\\\\$1').replace('@','@' + T(java.lang.Character).toString(8203)).replace('{','\{'))}
-        -# Posted by ${#player.getName().replace('_', '\\\\_')} · <t:${T(java.time.Instant).now().getEpochSecond()}:t>
-      Timestamp: false
+        ```md
+        # ${T(java.util.regex.Matcher).quoteReplacement(#command.trim().replaceFirst("(?i)^(?:cmi\s+broadcast|bc)\s+", "").replace('\','\\' + T(java.lang.Character).toString(8203)).replace('`','`' + T(java.lang.Character).toString(8203)).replace('@','@' + T(java.lang.Character).toString(8203)).replace('{','\{'))}
+        ```
+      Footer:
+        Text: "Posted by ${#player.getName()}"
+      Timestamp: true
   # Console broadcasts use ServerCommandEvent, separate from player permissions.
   - Trigger: org.bukkit.event.server.ServerCommandEvent
     Async: false
@@ -193,11 +196,14 @@ Alerts:
       Author:
         ImageUrl: "{botavatarurl}"
         Name: "📢 Server announcement"
-      # Strip the command once. Keep Markdown, mentions and braces literal through both formatting passes.
+      # Highlight the announcement as an md heading. Separate backticks to keep the code block intact.
       Description: |-
-        ${T(java.util.regex.Matcher).quoteReplacement(#command.trim().replaceFirst("(?i)^(?:cmi\s+broadcast|bc)\s+", "").replace('\','\\' + T(java.lang.Character).toString(8203)).replaceAll('([*_~|`#>\[<])','\\\\$1').replace('@','@' + T(java.lang.Character).toString(8203)).replace('{','\{'))}
-        -# Posted by Console · <t:${T(java.time.Instant).now().getEpochSecond()}:t>
-      Timestamp: false
+        ```md
+        # ${T(java.util.regex.Matcher).quoteReplacement(#command.trim().replaceFirst("(?i)^(?:cmi\s+broadcast|bc)\s+", "").replace('\','\\' + T(java.lang.Character).toString(8203)).replace('`','`' + T(java.lang.Character).toString(8203)).replace('@','@' + T(java.lang.Character).toString(8203)).replace('{','\{'))}
+        ```
+      Footer:
+        Text: "Posted by Console"
+      Timestamp: true
   # /rate dispatches xprate internally. Match mcMMO's announced global changes once.
   # Evaluate synchronously while mcMMO still marks the event active during reset.
   - Trigger: org.bukkit.event.server.BroadcastMessageEvent
