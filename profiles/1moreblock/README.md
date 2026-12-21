@@ -14,22 +14,36 @@ No DiscordSRV bot configuration, account links, credentials, logs, worlds, datab
 
 ## Live runtime
 
-On 2026-12-15, this profile matched the **38 Alerts** in `plugins/DiscordSRV/alerts.yml` on 1MoreBlock **3.14.9**. The table lists the installed versions on that date. Individual Recipe headers record the runtime and date of their own verification. The [local Test Server](../../test-harness/dependencies.yml) has its own dependencies.
+On 2026-12-21, this profile matched the **41 Alerts** in `plugins/DiscordSRV/alerts.yml` on 1MoreBlock **3.14.10**. The table lists the installed versions on that date. Individual Recipe headers record the runtime and date of their own verification. The [local Test Server](../../test-harness/dependencies.yml) has its own dependencies.
 
 | Component | Installed version |
 |---|---|
 | Paper | 26.3 build 277 (`1f0289c`) |
 | Oracle Java | 27.0.1.1 |
 | DiscordSRV | 1.30.5 build 49 (`DiscordSRV-Build-1.30.5.jar`, revision `da9e027f`) |
-| CMI / CMILib | 9.8.12.2 / 1.6.1.5 |
+| CMI / CMILib | 9.8.12.3 / 1.6.1.6 |
+| CoreProtect | 25.2 |
 | PlaceholderAPI | 2.12.4-DEV-270 |
-| 1MB Library Core / Placeholders / Boosters | 1.0.4-884 each |
+| 1MB Library Core / Placeholders / Boosters | 1.0.4-896 each |
 | PyroFishingPro / PyroLib | 4.9.35 / 1.6.0 |
 | Jobs Reborn | 5.2.6.7 |
-| mcMMO | 2.3.002-SNAPSHOT |
-| LuckPerms | 5.5.91 |
+| mcMMO | 2.3.003 |
+| LuckPerms | 5.5.96 |
 
 On 2026-12-12, DiscordSRV registered 39 Alerts on Paper 26.3 build 273 (`f9a9898`) with CMI 9.8.12.1, CMILib 1.6.1.4 and 1MB Library Core and Placeholders 1.0.4-881. The [booster update](#mcmmo-boosters) combined two end Alerts into one.
+
+## CMI moderation
+
+On 2026-12-21 the Live Profile went from 38 to 41 Alerts. Two `CMIPlayerBanEvent` Alerts now report permanent and temporary bans to `#logs-punishments`, including player, console, ChatFilter and silent (`-s`) bans. Keep the command Alert for `/unban` only. Adding `/ban` back would duplicate reports.
+
+The red and orange embeds in `#team-mods-2026` include one flagged line and a block of in-game review commands. This can include a private message. Check that the destination is restricted to moderators and admins before enabling these Alerts. The punishment notices omit the flagged line.
+
+- **Red** follows a recent, confirmed permanent ChatFilter ban. Staff review earlier public messages and remove any that still need cleanup. If the cached profile or matching ban is unavailable, the red notice is suppressed. The ban event still reports independently.
+- **Orange** requests a review. The CMI alias preserves existing mutes and sends a separate punishment notice through DiscordSRV only after confirming a new five-minute shadowmute. A review alone does not confirm a mute.
+
+For recovery, restore the matching private copies of `plugins/CMI/Settings/ChatFilter.yml`, `plugins/CMI/CustomAlias/1MB-cfban.yml` and `plugins/CMI/CustomAlias/1MB-cfreview.yml` alongside this profile. Keep the aliases console-only. Recheck the silent-rule exclusion in `/cfbanstaff` if its ChatFilter pattern changes. After reloading CMI and DiscordSRV, verify that all 41 Alerts register.
+
+Local Paper tests used synthetic players for chat, private messages, bans and mute handling. Separate test posts verified the Discord layouts without punishing a live player.
 
 ## Public alert layouts
 
