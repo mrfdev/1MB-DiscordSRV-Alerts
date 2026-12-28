@@ -1,42 +1,9 @@
 import "./styles.css";
-
-type Channel = "global" | "staff" | "logs";
-
-interface CatalogRecipe {
-  id: string;
-  description: string;
-  plugin: string;
-  version: string;
-  build: string;
-  channel: Channel;
-  audience: string;
-  triggers: string[];
-  authors: string[];
-  credits: string[];
-  originUrls: string[];
-  requiredPlugins: string[];
-  verifiedRuntime: {
-    discordSrv: string;
-    paper: string;
-    java: string;
-    date: string;
-  };
-  screenshots: string[];
-  relativePath: string;
-  rawUrl: string;
-  yaml: string;
-}
+import type { CatalogRecord as CatalogRecipe, CollectionConfig, LogicalChannel } from "../../src/types.js";
+import { buildSelection, copyYaml, yamlDownloadUrl } from "./yaml.js";
 
 interface CatalogData {
-  collection: {
-    version: string;
-    build: string;
-    verifiedRuntime: {
-      paper: string;
-      java: string;
-      discordSrv: string;
-    };
-  };
+  collection: CollectionConfig;
   recipes: CatalogRecipe[];
 }
 
@@ -62,9 +29,20 @@ const emptyState = element<HTMLDivElement>("empty-state");
 const resultCount = element<HTMLParagraphElement>("result-count");
 const releaseLine = element<HTMLDivElement>("release-line");
 const clearFilters = element<HTMLButtonElement>("clear-filters");
+const builder = element<HTMLDialogElement>("builder");
+const openBuilder = element<HTMLButtonElement>("open-builder");
+const clearSelection = element<HTMLButtonElement>("clear-selection");
+const existingFile = element<HTMLButtonElement>("existing-file");
+const newFile = element<HTMLButtonElement>("new-file");
+const preview = element<HTMLTextAreaElement>("builder-yaml");
+const copySelection = element<HTMLButtonElement>("copy-selection");
+const downloadSelection = element<HTMLAnchorElement>("download-selection");
+const builderStatus = element("builder-status");
 
 let catalog: CatalogData | undefined;
 let activeRecipeId = "";
+const selectedIds = new Set<string>();
+let useNewFile = false;
 
 function queryState(): { query: string; plugin: string; channel: string; recipe: string } {
   const params = new URLSearchParams(window.location.search);
@@ -116,12 +94,110 @@ function badge(text: string, variant = ""): HTMLSpanElement {
   return node("span", `badge ${variant}`.trim(), text);
 }
 
+function recipeName(recipe: CatalogRecipe): string {
+  const slug = recipe.id.split("/").at(-1) ?? recipe.id;
+  return slug.replaceAll("-", " ").replace(/\b(afk|xp)\b/g, (token) => token.toUpperCase());
+}
+
+function selectionCheckbox(recipe: CatalogRecipe): HTMLInputElement {
+  const checkbox = node("input", "recipe-check");
+  checkbox.type = "checkbox";
+  checkbox.value = recipe.id;
+  checkbox.checked = selectedIds.has(recipe.id);
+  checkbox.setAttribute("aria-label", `Include ${recipe.id} in alerts.yml`);
+  checkbox.addEventListener("change", () => {
+    if (checkbox.checked) selectedIds.add(recipe.id);
+    else selectedIds.delete(recipe.id);
+    renderBuilder();
+  });
+  return checkbox;
+}
+
+function setupBuilder(recipes: CatalogRecipe[]): void {
+  const groups: Record<LogicalChannel, string> = { global: "Public", staff: "Staff only", logs: "Moderation logs" };
+  for (const [channel, name] of Object.entries(groups)) {
+    const matches = recipes.filter((recipe) => recipe.channel === channel);
+    if (!matches.length) continue;
+    const fieldset = node("fieldset");
+    const legend = node("legend", undefined, name);
+    legend.append(badge(channel, `channel-${channel}`));
+    fieldset.append(legend);
+    for (const recipe of matches) {
+      const label = node("label", "builder-option");
+      label.append(selectionCheckbox(recipe), node("span", "recipe-name", recipeName(recipe)), badge(recipe.plugin));
+      fieldset.append(label);
+    }
+    element("builder-groups").append(fieldset);
+  }
+  openBuilder.disabled = !recipes.length;
+  openBuilder.addEventListener("click", () => {
+    builderStatus.textContent = "";
+    builder.showModal();
+  });
+  element("show-preview").addEventListener("click", () => {
+    (useNewFile ? newFile : existingFile).focus({ preventScroll: true });
+    element("builder-count").scrollIntoView({ block: "start" });
+  });
+  clearSelection.addEventListener("click", () => {
+    selectedIds.clear();
+    renderBuilder();
+  });
+  existingFile.addEventListener("click", () => {
+    useNewFile = false;
+    renderBuilder();
+  });
+  newFile.addEventListener("click", () => {
+    useNewFile = true;
+    renderBuilder();
+  });
+  copySelection.addEventListener("click", () => copyYaml(
+    preview.value, preview, builderStatus,
+    useNewFile ? "Copied the complete file." : "Copied for your existing Alerts: list."
+  ));
+  renderBuilder();
+}
+
+function renderBuilder(): void {
+  if (!catalog) return;
+  const { count, entries, file, requiredPlugins, channels } = buildSelection(catalog.recipes, selectedIds);
+  for (const checkbox of document.querySelectorAll<HTMLInputElement>(".recipe-check")) {
+    checkbox.checked = selectedIds.has(checkbox.value);
+  }
+  const counter = element("selection-count");
+  counter.hidden = !count;
+  counter.textContent = String(count);
+  element("show-preview").textContent = count ? `Preview (${count})` : "Preview";
+  element("builder-count").textContent = `${count} Recipe${count === 1 ? "" : "s"} selected`;
+  clearSelection.disabled = !count;
+  element("builder-requirements").hidden = !count;
+  element("builder-plugins").textContent = requiredPlugins.join(" · ") || "Paper + DiscordSRV only";
+  element("builder-channels").replaceChildren(...channels.map((channel) =>
+    badge(channel === "global" ? channel : `${channel} · private`, `channel-${channel}`)
+  ));
+  existingFile.setAttribute("aria-pressed", String(!useNewFile));
+  newFile.setAttribute("aria-pressed", String(useNewFile));
+  element("builder-hint").textContent = useNewFile
+    ? "A complete alerts.yml with one Alerts: list."
+    : "Paste at the end of your Alerts: list. Match the existing indentation.";
+  preview.value = useNewFile ? file : entries;
+  preview.scrollTop = preview.scrollLeft = 0;
+  copySelection.textContent = useNewFile ? "Copy full YAML" : count === 1 ? "Copy entry" : "Copy entries";
+  copySelection.disabled = !count;
+  downloadSelection.setAttribute("aria-disabled", String(!count));
+  if (file) downloadSelection.href = yamlDownloadUrl(file);
+  else downloadSelection.removeAttribute("href");
+  builderStatus.textContent = "";
+}
+
 function renderList(recipes: CatalogRecipe[]): void {
   recipeList.replaceChildren();
   emptyState.hidden = recipes.length > 0;
   resultCount.textContent = `${recipes.length} verified Recipe${recipes.length === 1 ? "" : "s"}`;
 
   for (const recipe of recipes) {
+    const item = node("div", "recipe-item");
+    const select = node("label", "select-recipe");
+    select.append(selectionCheckbox(recipe));
     const button = node("button", "recipe-row");
     button.type = "button";
     button.dataset.recipeId = recipe.id;
@@ -129,7 +205,7 @@ function renderList(recipes: CatalogRecipe[]): void {
     if (recipe.id === activeRecipeId) button.classList.add("active");
 
     const top = node("span", "recipe-row-top");
-    top.append(node("strong", "recipe-name", recipe.id.split("/").at(-1)?.replaceAll("-", " ") ?? recipe.id));
+    top.append(node("strong", "recipe-name", recipeName(recipe)));
     top.append(badge(recipe.plugin));
     top.append(badge(recipe.channel, `channel-${recipe.channel}`));
     button.append(top, node("span", "recipe-description", recipe.description));
@@ -141,7 +217,8 @@ function renderList(recipes: CatalogRecipe[]): void {
       render();
       if (window.matchMedia("(max-width: 899px)").matches) detail.scrollIntoView({ behavior: "smooth", block: "start" });
     });
-    recipeList.append(button);
+    item.append(select, button);
+    recipeList.append(item);
   }
 }
 
@@ -174,9 +251,28 @@ function renderDetail(recipe: CatalogRecipe | undefined): void {
   heading.append(titleGroup, badge(`v${recipe.version} · b${recipe.build}`, "version-badge"));
 
   const actions = node("div", "detail-actions");
-  actions.append(externalLink("Download Recipe", recipe.rawUrl, "primary-action"));
+  const copyEntry = node("button", "action primary-action", "Copy entry");
+  const copyFile = node("button", "action", "Copy full YAML");
+  const download = node("a", "action", "Download Recipe");
+  download.download = recipe.relativePath.split("/").at(-1) ?? "alerts.yml";
+  download.href = yamlDownloadUrl(recipe.yaml);
+  const copyStatus = node("p", "copy-status");
+  copyStatus.setAttribute("role", "status");
+  const manualCopy = node("textarea", "yaml-preview");
+  manualCopy.hidden = true;
+  manualCopy.readOnly = true;
+  manualCopy.wrap = "off";
+  manualCopy.rows = 6;
+  manualCopy.setAttribute("aria-label", "Selected YAML for manual copying");
+  copyEntry.addEventListener("click", () => copyYaml(
+    recipe.entryYaml, manualCopy, copyStatus, "Entry copied. Paste at the end of your Alerts: list."
+  ));
+  copyFile.addEventListener("click", () => copyYaml(
+    recipe.yaml, manualCopy, copyStatus, "Full Recipe copied with its own Alerts: key."
+  ));
   const sourceLink = externalLink("View source", `https://github.com/mrfdev/1MB-DiscordSRV-Alerts/blob/main/${recipe.relativePath}`);
-  actions.append(sourceLink);
+  actions.append(copyEntry, copyFile, download, sourceLink);
+  const hint = node("p", "install-note", "Use Copy entry for an existing Alerts: list. Full YAML includes its own Alerts: key.");
 
   const triggerBlock = node("section", "detail-section");
   triggerBlock.append(node("h3", undefined, "Trigger"));
@@ -211,21 +307,11 @@ function renderDetail(recipe: CatalogRecipe | undefined): void {
   origins.append(originList);
 
   const codeSection = node("section", "code-section");
-  const codeHeading = node("div", "code-heading");
-  codeHeading.append(node("h3", undefined, "Recipe YAML"));
-  const copyButton = node("button", "copy-button", "Copy YAML");
-  copyButton.type = "button";
-  copyButton.addEventListener("click", async () => {
-    await navigator.clipboard.writeText(recipe.yaml);
-    copyButton.textContent = "Copied";
-    window.setTimeout(() => { copyButton.textContent = "Copy YAML"; }, 1600);
-  });
-  codeHeading.append(copyButton);
   const pre = node("pre");
   pre.append(node("code", undefined, recipe.yaml));
-  codeSection.append(codeHeading, pre);
+  codeSection.append(node("h3", undefined, "Full Recipe YAML"), pre);
 
-  detail.append(heading, actions, triggerBlock, facts, requirements, origins, codeSection);
+  detail.append(heading, actions, hint, copyStatus, manualCopy, triggerBlock, facts, requirements, origins, codeSection);
 
   if (recipe.screenshots.length > 0) {
     const gallery = node("section", "detail-section screenshot-gallery");
@@ -260,9 +346,11 @@ function hydrateFromUrl(): void {
 
 async function loadCatalog(): Promise<void> {
   try {
-    const response = await fetch(`${import.meta.env.BASE_URL}generated/catalog.json`);
+    const response = await fetch(`${import.meta.env.BASE_URL}generated/catalog.json`, { cache: "no-cache" });
     if (!response.ok) throw new Error(`Catalog request failed (${response.status})`);
-    catalog = await response.json() as CatalogData;
+    const data = await response.json() as CatalogData;
+    if (data.recipes.some((recipe) => !recipe.entryYaml)) throw new Error("Catalog is out of date. Reload to try again.");
+    catalog = data;
 
     const plugins = [...new Set(catalog.recipes.map((recipe) => recipe.plugin))].sort();
     for (const plugin of plugins) {
@@ -274,6 +362,7 @@ async function loadCatalog(): Promise<void> {
     const { paper, java, discordSrv } = catalog.collection.verifiedRuntime;
     element("collection-runtime").textContent = `Baseline · Paper ${paper} · Java ${java} · DiscordSRV ${discordSrv}`;
     releaseLine.textContent = `Collection v${catalog.collection.version}, build ${catalog.collection.build} · ${catalog.recipes.length} verified Recipe${catalog.recipes.length === 1 ? "" : "s"}`;
+    setupBuilder(catalog.recipes);
     hydrateFromUrl();
     render();
   } catch (error) {
@@ -297,7 +386,7 @@ clearFilters.addEventListener("click", () => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "/" && document.activeElement !== searchInput) {
+  if (event.key === "/" && !builder.open && document.activeElement !== searchInput) {
     event.preventDefault();
     searchInput.focus();
   }

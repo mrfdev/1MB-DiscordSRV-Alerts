@@ -26,13 +26,22 @@ Check each Recipe's header for its tested Paper build, Java and DiscordSRV versi
 ## Install one Alert Recipe
 
 1. Back up `plugins/DiscordSRV/alerts.yml`.
-2. Open the Recipe under `alerts/<plugin>/`.
-3. Copy its single entry from the Recipe's `Alerts:` list into the `Alerts:` list in your file.
+2. Open a Recipe in the [catalog](https://mrfdev.github.io/1MB-DiscordSRV-Alerts/) and check its required plugins and tested versions.
+3. Use **Copy entry** and paste at the end of your existing `Alerts:` list, matching the indentation. If you're working from `alerts/<plugin>/`, copy the single list entry below `Alerts:`. **Copy full YAML** and **Download Recipe** include the top-level key for a standalone file.
 4. Map the Recipe's logical `global`, `staff`, or `logs` channel in DiscordSRV's `config.yml`, or deliberately change the Recipe for your server.
 5. Run `discordsrv reload` and check the console for errors.
 6. Trigger the event and confirm the Discord output before relying on it.
 
 Alert conditions and expressions are trusted executable configuration. Review imported or modified expressions instead of installing unfamiliar files blindly.
+
+## Build your own alerts.yml
+
+Select verified Recipes in the catalog and choose **Build alerts.yml**. The builder keeps your selection as you search or change filters. Review the plugin versions tested for each Recipe and map `staff` and `logs` to private Discord channels.
+
+- **Existing file** copies the selected entries with their credits and indentation. Paste them into your existing `Alerts:` list.
+- **New file** previews the selected Recipes under one `Alerts:` key. Use **Copy full YAML** or **Download alerts.yml**. The download always contains a standalone file.
+
+The builder runs in your browser and never needs your server configuration. If clipboard access is blocked, copy the selected text manually. Back up your file before editing, then reload and test each alert as above.
 
 ## Install the complete collection
 

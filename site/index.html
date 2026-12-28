@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#0b1017" />
     <meta
       name="description"
-      content="Search tested DiscordSRV Alerts for modern Paper servers, including Alerts used and evaluated on 1MoreBlock.com."
+      content="Browse verified DiscordSRV Alert Recipes for Paper. Select the alerts you need and build your own alerts.yml."
     />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="1MB DiscordSRV Alerts" />
@@ -34,9 +34,12 @@
           <small>Curated on 1MoreBlock.com</small>
         </span>
       </a>
-      <nav aria-label="Repository links">
+      <nav aria-label="Catalog actions">
         <a href="https://github.com/mrfdev/1MB-DiscordSRV-Alerts">GitHub</a>
         <a href="https://github.com/mrfdev/1MB-DiscordSRV-Alerts/issues">Issues</a>
+        <button type="button" class="action primary-action" id="open-builder" aria-haspopup="dialog" disabled>
+          Build alerts.yml <span id="selection-count" hidden></span>
+        </button>
       </nav>
     </header>
 
@@ -45,8 +48,8 @@
         <div class="eyebrow" id="collection-runtime">DiscordSRV Alerts for Paper</div>
         <h1 id="page-title">Find an Alert. Know what it does.</h1>
         <p>
-          Search verified DiscordSRV Alert Recipes by plugin, trigger, or destination. Every result keeps its credit,
-          source, tested runtime, and copy-ready YAML together.
+          Open a verified Recipe to inspect its trigger and copy the YAML, or select several to build your own
+          <code>alerts.yml</code>.
         </p>
         <div class="release-line" id="release-line" aria-live="polite">Loading collection…</div>
       </section>
@@ -86,7 +89,7 @@
 
         <div class="catalog-meta">
           <p id="result-count" aria-live="polite">Loading verified Recipes…</p>
-          <a href="https://github.com/mrfdev/1MB-DiscordSRV-Alerts/releases">Download complete collection</a>
+          <a href="https://github.com/mrfdev/1MB-DiscordSRV-Alerts/releases">Download latest release</a>
         </div>
 
         <div class="catalog-layout">
@@ -123,6 +126,45 @@
         </article>
       </section>
     </main>
+
+    <dialog id="builder" aria-labelledby="builder-title">
+      <header class="builder-header">
+        <h2 id="builder-title">Build your alerts.yml</h2>
+        <button type="button" class="action" id="show-preview">Preview</button>
+        <form method="dialog">
+          <button type="submit" class="action" autofocus>Close</button>
+        </form>
+      </header>
+      <div class="builder-layout">
+        <div id="builder-groups"></div>
+        <section class="builder-output" aria-label="Selected Recipes">
+          <div class="builder-summary">
+            <h3 id="builder-count" aria-live="polite"></h3>
+            <button type="button" class="clear-selection" id="clear-selection">Clear selection</button>
+          </div>
+          <div id="builder-requirements">
+            <h3>Tested plugin versions</h3>
+            <p id="builder-plugins"></p>
+            <h3>Channels to map in <code>config.yml</code></h3>
+            <div id="builder-channels"></div>
+          </div>
+          <div class="builder-modes" role="group" aria-label="YAML format">
+            <button class="action" id="existing-file" type="button" aria-pressed="true">Existing file</button>
+            <button class="action" id="new-file" type="button" aria-pressed="false">New file</button>
+          </div>
+          <label for="builder-yaml" id="builder-hint"></label>
+          <textarea id="builder-yaml" class="yaml-preview" readonly wrap="off" spellcheck="false" rows="9"
+            placeholder="Select a Recipe to preview the YAML."></textarea>
+          <div class="builder-actions">
+            <button class="action primary-action" type="button" id="copy-selection" disabled>Copy entries</button>
+            <a class="action" id="download-selection" download="alerts.yml" aria-disabled="true">Download alerts.yml</a>
+          </div>
+          <p class="copy-status" id="builder-status" role="status"></p>
+          <p class="install-note">Downloads include one <code>Alerts:</code> list. Back up your file, review expressions and check channel access. Run
+            <code>discordsrv reload</code> and test each alert.</p>
+        </section>
+      </div>
+    </dialog>
 
     <footer>
       <p>Built for the Minecraft server community by the 1MoreBlock.com maintainers.</p>

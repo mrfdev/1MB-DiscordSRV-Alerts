@@ -74,4 +74,5 @@ export interface CatalogRecord {
   relativePath: string;
   rawUrl: string;
   yaml: string;
+  entryYaml: string;
 }
