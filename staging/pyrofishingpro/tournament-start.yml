@@ -2,7 +2,7 @@
 # Description: Announces the start of a PyroFishingPro fishing tournament.
 # Plugin: PyroFishingPro
 # Alert-Version: 3.0.0
-# Alert-Build: 004
+# Alert-Build: 005
 # Status: candidate
 # Authors: mrfloris
 # Credit: PyroTempus for the legacy PyroFishingPro event API
@@ -34,7 +34,7 @@ Alerts:
       Color: "#3BA55D"
       Title:
         Text: >-
-          🎣 ${#event.getName().replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '').replace('_', '\\\\_')}
+          🎣 ${#event.getName().replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '').replace('_', #discordsrv.getPluginMeta().getVersion() == '1.30.5' ? '\\\\_' : '\\_')}
       Description: |-
         Grab your rod and join in!
         -# Tournament started · <t:${T(java.time.Instant).now().getEpochSecond()}:f>

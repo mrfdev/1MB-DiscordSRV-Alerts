@@ -2,7 +2,7 @@
 # Description: Logs a CMI player unban command with actor and target name.
 # Plugin: CMI
 # Alert-Version: 3.0.0
-# Alert-Build: 003
+# Alert-Build: 004
 # Status: verified
 # Authors: mrfloris
 # Credit: Zrips
@@ -35,5 +35,5 @@ Alerts:
         ImageUrl: "{botavatarurl}"
         Name: "Player unbanned"
         Url: ""
-      Description: "`${#sender.getName()}` unbanned **${#command.toLowerCase().startsWith('cmi unban ') ? #args.get(1) : #args.get(0)}**."
+      Description: "`${#sender.getName()}` unbanned `${#command.toLowerCase().startsWith('cmi unban ') ? #args.get(1) : #args.get(0)}`."
       Timestamp: true

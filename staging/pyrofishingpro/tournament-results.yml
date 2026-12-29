@@ -2,7 +2,7 @@
 # Description: Announces the three tournament winners captured from 1MB placeholders after PyroFishingPro StopCommands.
 # Plugin: PyroFishingPro
 # Alert-Version: 3.0.0
-# Alert-Build: 004
+# Alert-Build: 005
 # Status: candidate
 # Authors: mrfloris
 # Credit: PyroTempus for the StopCommands placeholders and podium layout reference
@@ -41,9 +41,9 @@ Alerts:
       Color: "#3BA55D"
       Title:
         Text: >-
-          🎣 ${#event.getMessage().getContentRaw().split('[|]', -1)[1].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '').replace('_', '\\\\_')}
-      # Keep each medal with its name. Four backslashes escape underscores through both formatting passes.
+          🎣 ${#event.getMessage().getContentRaw().split('[|]', -1)[1].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '').replace('_', #discordsrv.getPluginMeta().getVersion() == '1.30.5' ? '\\\\_' : '\\_')}
+      # Keep each medal with its name. Inline code protects all three player names.
       Description: |-
-        🥇 **${#event.getMessage().getContentRaw().split('[|]', -1)[2].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '').replace('_', '\\\\_')}** 🥈 ${#event.getMessage().getContentRaw().split('[|]', -1)[3].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '').replace('_', '\\\\_')} 🥉 ${#event.getMessage().getContentRaw().split('[|]', -1)[4].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '').replace('_', '\\\\_')}
+        🥇 **`${#event.getMessage().getContentRaw().split('[|]', -1)[2].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '')}`** 🥈 `${#event.getMessage().getContentRaw().split('[|]', -1)[3].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '')}` 🥉 `${#event.getMessage().getContentRaw().split('[|]', -1)[4].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '')}`
         -# Tournament ended · <t:${#event.getMessage().getTimeCreated().toEpochSecond()}:f>
       Timestamp: false

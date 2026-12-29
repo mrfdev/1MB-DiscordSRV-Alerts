@@ -10,6 +10,12 @@ The [start Alert](../staging/pyrofishingpro/tournament-start.yml) matches the po
 
 The compact layout introduced on 2026-12-14 only changes `alerts.yml`. On an installation with the existing results relay, run `/discord reload` to apply it. The original installation steps below cover setting up the relay from scratch.
 
+## Offline checks, 2026-12-25
+
+The podium and rare catch use inline code for player names. Fish and tournament names retain their regular styling. [DiscordSRV 1.30.6](https://github.com/DiscordSRV/DiscordSRV/releases/tag/v1.30.6) changed how the formatter quotes replacements. The Recipes check the plugin version so Discord receives one Markdown escape per underscore in those styled names.
+
+The [fishing checks](../test-harness/README.md#fishing-results-regression-check) passed with PyroFishingPro 4.9.31, 4.9.35 and 4.9.36 on both the collection baseline and the live versions of Paper (26.4.1 build 90) and DiscordSRV (1.30.6 build 50). Each run covered 634 assertions. The checks use synthetic players and captured-result fixtures. They do not send Discord messages.
+
 ## Offline checks, 2026-12-15
 
 The [fishing checks](../test-harness/README.md#fishing-results-regression-check) passed all 596 assertions with PyroFishingPro 4.9.31 and again with 4.9.35 after the rare catch title update. Both runs used Paper API 26.2-120, DiscordSRV 1.30.5 build 49 and Oracle Java 27. They checked the three fishing layouts against the [Live Profile](../profiles/1moreblock/README.md#fishing-alerts) and replayed the event order observed on 4.9.31. The compact podium still needs confirmation in Discord.

@@ -2,7 +2,7 @@
 # Description: Announces when a permitted player disables CMI maintenance mode.
 # Plugin: CMI
 # Alert-Version: 3.0.0
-# Alert-Build: 002
+# Alert-Build: 004
 # Status: candidate
 # Authors: mrfloris
 # Credit: Zrips
@@ -22,8 +22,14 @@ Alerts:
   - Trigger: org.bukkit.event.player.PlayerCommandPreprocessEvent
     Async: false
     Conditions:
-      - '#player.hasPermission("cmi.command.maintenance")'
-      - '#command.toLowerCase().startsWith("cmi maintenance false")'
+      - '#command != null and #command.trim().matches("(?i)cmi\s+maintenance(?:\s+.*)?")'
+      - '!#command.trim().matches(".*\s\?")'
+      - '#player.hasPermission("cmi.command") and (#player.hasPermission("cmi.command.maintenance") or #player.hasPermission("cmi.command.*"))'
+      - '#plugins["CMI"] != null and #plugins["CMI"].isEnabled()'
+      # CMI takes the last leading true/false token. With none, it toggles the pre-command state.
+      - >-
+        (#command.trim().replaceFirst("(?i)^cmi\s+maintenance(?:\s+(true|false)(?=\s|$))*+.*", "$1")
+        ?: T(java.lang.Boolean).toString(!#plugins["CMI"].getConfigManager().isMaintenance())).equalsIgnoreCase("false")
     Channel: global
     IgnoreCancelled: true
     Content: ""
@@ -35,6 +41,6 @@ Alerts:
       Title:
         Text: "✅ We're back online!"
       Description: |-
-        Maintenance is complete. Come join us!
+        ## Maintenance is complete. Come join us!
         -# Server reopened · <t:${T(java.time.Instant).now().getEpochSecond()}:t>
       Timestamp: false

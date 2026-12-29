@@ -1,0 +1,35 @@
+# Companion to staging/mcmmo/skill-profile.yml. Merge under CustomAlias.
+# Keep any existing forwarder. Replace the old mcstats discord command list
+# in place so the old broadcasts cannot also fire. Preserve local permission settings.
+# The private gold message carries the levels in its hover text. Keep the labels
+# and order in sync with the Alert. Only the requesting player receives it.
+CustomAlias:
+  mcmmo discord:
+    Cmds:
+    - asPlayer! mcstats discord
+    Tab: false
+  mcstats discord:
+    Cmds:
+    - >-
+      cooldown:60?#! asConsole! minecraft:tellraw [playerName]
+      {"text":"Sharing your mcMMO profile on Discord.","color":"gold","hover_event":{"action":"show_text","value":"Power: %mcmmo_power_level% ·
+      Mining: %mcmmo_level_mining% ·
+      Excavation: %mcmmo_level_excavation% ·
+      Woodcutting: %mcmmo_level_woodcutting% ·
+      Herbalism: %mcmmo_level_herbalism% ·
+      Fishing: %mcmmo_level_fishing% ·
+      Taming: %mcmmo_level_taming% ·
+      Swords: %mcmmo_level_swords% ·
+      Axes: %mcmmo_level_axes% ·
+      Unarmed: %mcmmo_level_unarmed% ·
+      Archery: %mcmmo_level_archery% ·
+      Crossbows: %mcmmo_level_crossbows% ·
+      Tridents: %mcmmo_level_tridents% ·
+      Maces: %mcmmo_level_maces% ·
+      Spears: %mcmmo_level_spears% ·
+      Acrobatics: %mcmmo_level_acrobatics% ·
+      Alchemy: %mcmmo_level_alchemy% ·
+      Repair: %mcmmo_level_repair% ·
+      Smelting: %mcmmo_level_smelting% ·
+      Salvage: %mcmmo_level_salvage%"}}
+    Tab: false

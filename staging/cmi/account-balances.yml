@@ -1,0 +1,68 @@
+# Alert-ID: cmi/account-balances
+# Description: Shares the requesting player's money, points, vote points and Jobs points in one embed.
+# Plugin: CMI
+# Alert-Version: 3.0.0
+# Alert-Build: 002
+# Status: candidate
+# Authors: mrfloris
+# License: GPL-3.0-or-later
+# Audience: player
+# Channel: global
+# Verified-DiscordSRV: unverified
+# Verified-Paper: unverified
+# Verified-Java: unverified
+# Required-Plugin: CMI 9.8.12.3
+# Required-Plugin: CMILib 1.6.1.6
+# Required-Plugin: Jobs 5.2.6.7
+# Required-Plugin: PyroWelcomesPro 0.5.1
+# Required-Plugin: VotingPlugin 7.1.1
+# Required-Plugin: PlaceholderAPI 2.12.4
+# Verified-Date: unverified
+
+Alerts:
+  # Only the matching private confirmation from the CMI alias can trigger this Alert.
+  - Trigger: /tellraw
+    Async: false
+    Conditions:
+      - '#sender == #server.getConsoleSender()'
+      - >-
+        #command.matches('tellraw [.]?[A-Za-z0-9_]{1,16}
+        \Q{"text":"Sharing your account balances on Discord.","color":"green"}\E')
+      - >-
+        (#online = #server.getPlayerExact(#args[0])) != null and #online.getName().equals(#args[0])
+        and #plugins['CMI'] != null and #plugins['CMI'].isEnabled()
+        and #plugins['Jobs'] != null and #plugins['Jobs'].isEnabled()
+        and #plugins['PlaceholderAPI'] != null and #plugins['PlaceholderAPI'].isEnabled()
+        and (#user = #plugins['CMI'].getPlayerManager().getAllUsers().get(#online.getUniqueId())) != null
+        and (#money = #user.getBalance()) != null and T(java.lang.Double).isFinite(#money)
+        and (#points = #plugins['Jobs'].getPlayerManager().getJobsPlayer(#online.getUniqueId())?.getPointsData()?.getCurrentPoints()) != null
+        and T(java.lang.Double).isFinite(#points)
+        and (#papi = #plugins['PlaceholderAPI'].getLocalExpansionManager()) != null
+        and (#welcome = (#papi.getExpansion('pyrowelcomespro')?.onRequest(#online,'points') ?: 'Unavailable')) != null
+        and (#votes = (#papi.getExpansion('votingplugin')?.onRequest(#online,'Points') ?: 'Unavailable')) != null
+        and #args.addAll(1, {
+          T(java.lang.String).format(T(java.util.Locale).US, '$%,.2f', #money),
+          #welcome.matches('-?[0-9]{1,10}') ? T(java.lang.String).format(T(java.util.Locale).US, '%,d', T(java.lang.Long).parseLong(#welcome)) : 'Unavailable',
+          #votes.matches('-?[0-9]{1,10}') ? T(java.lang.String).format(T(java.util.Locale).US, '%,d', T(java.lang.Long).parseLong(#votes)) : 'Unavailable',
+          T(java.lang.String).format(T(java.util.Locale).US, '%,.1f', #points).replaceFirst('[.]0$', '')
+        })
+      - '#args.size() > 4 and #args[1].startsWith("$") and !#args[4].isBlank()'
+    Channel: global
+    IgnoreCancelled: true
+    Content: ""
+    Webhook:
+      Enabled: false
+    Embed:
+      Enabled: true
+      Color: "#3BA55D"
+      Title:
+        Text: "💳 `${#args[0]}` · Account balances"
+      # Protect dollar amounts from regex group substitution on DiscordSRV 1.30.5.
+      Description: '## Money `${T(java.util.regex.Matcher).quoteReplacement(#args[1])}`'
+      Fields:
+        - '⭐ Points;`${#args[2]}`;true'
+        - '🗳️ Vote points;`${#args[3]}`;true'
+        - '💼 Jobs points;`${#args[4]}`;true'
+      Footer:
+        Text: "/money · /points · /vote points · /jobs points"
+      Timestamp: false

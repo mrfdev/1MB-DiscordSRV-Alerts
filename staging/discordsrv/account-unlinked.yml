@@ -2,7 +2,7 @@
 # Description: Announces a Minecraft and Discord account unlink.
 # Plugin: DiscordSRV
 # Alert-Version: 3.0.0
-# Alert-Build: 002
+# Alert-Build: 003
 # Status: candidate
 # Authors: mrfloris
 # Credit: BoredManPlays
@@ -35,5 +35,5 @@ Alerts:
         ImageUrl: "{botavatarurl}"
         Name: "Account unlinked"
         Url: ""
-      Description: "Minecraft player **${#event.getPlayer().getName()}** unlinked Discord account <@${#event.getDiscordId()}>."
+      Description: "Minecraft player `${#event.getPlayer().getName()}` unlinked Discord account <@${#event.getDiscordId()}>."
       Timestamp: true

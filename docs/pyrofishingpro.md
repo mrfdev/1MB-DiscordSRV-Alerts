@@ -15,7 +15,7 @@ The catch log includes rare catches deliberately. Installing both catch Recipes 
 
 Both catch Recipes show the fish item's display name without legacy Minecraft formatting. If the item has no display name, they show its fish number. The catch log keeps the player name in inline code and reports the Hotspot status on every catch.
 
-The aqua rare catch alert puts the player and fish together in the large title, as in **🎣 Alex caught Rouge Fish!** The gray line below shows the tier and the reader's local time, such as “Platinum tier · 12:53”. Only bonus catches include “Hotspot bonus”. Both Recipes preserve underscores in player names.
+The aqua rare catch alert puts the player and fish together in the large title, as in **🎣 `Alex_` caught Rouge Fish!** The gray line below shows the tier and the reader's local time, such as “Platinum tier · 12:53”. Only bonus catches include “Hotspot bonus”. Both Recipes preserve underscores in player names.
 
 These Recipes inspect the event synchronously (`Async: false`). DiscordSRV queues Discord delivery. They do not change items, player state, or tournament rewards.
 

@@ -2,7 +2,7 @@
 # Description: Announces when CMI kicks a visible player for being AFK too long.
 # Plugin: CMI
 # Alert-Version: 3.0.0
-# Alert-Build: 001
+# Alert-Build: 003
 # Status: candidate
 # Authors: mrfloris
 # Credit: Zrips
@@ -23,7 +23,7 @@ Alerts:
   - Trigger: com.Zrips.CMI.events.CMIAfkKickEvent
     Async: false
     Conditions:
-      - '!T(java.lang.Class).forName("com.Zrips.CMI.Containers.CMIUser").getUser(#player).isVanished()'
+      - "!#plugins['CMI'].getPlayerManager().getUser(#player).isVanished()"
     Channel: global
     IgnoreCancelled: true
     Content: ""
@@ -31,10 +31,13 @@ Alerts:
       Enabled: false
     Embed:
       Enabled: true
-      Color: "#ff4747"
+      Color: "#E05252"
       ThumbnailUrl: "{embedavatarurl}"
       Title:
-        Text: "{displayname} was kicked for being AFK too long."
+        Text: >-
+          💤 `${T(java.util.regex.Matcher).quoteReplacement(
+          T(java.util.Arrays).asList(#plugins['CMI'].getPlayerManager().getUser(#player).getNickName(), #player.getDisplayName(), #player.getName())
+          .![(#this ?: '').replaceAll('(?i)(?:(?<!<@)&|[§\u007f])[0-9a-fklmnorx]|[`\r\n]', '').strip()].^[!#this.isEmpty()])}` was kicked for being AFK too long.
         Url: ""
       Fields:
         - "AFK reason:;%cmi_user_afk_msg%;true"

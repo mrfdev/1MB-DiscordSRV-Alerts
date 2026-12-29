@@ -1,0 +1,56 @@
+# Alert-ID: cmi/balance-leaderboard
+# Description: Shares the top ten balances in CMI's current leaderboard after the requesting player's cooldown.
+# Plugin: CMI
+# Alert-Version: 3.0.0
+# Alert-Build: 002
+# Status: candidate
+# Authors: mrfloris
+# License: GPL-3.0-or-later
+# Audience: player
+# Channel: global
+# Verified-DiscordSRV: unverified
+# Verified-Paper: unverified
+# Verified-Java: unverified
+# Required-Plugin: CMI 9.8.12.3
+# Required-Plugin: CMILib 1.6.1.6
+# Verified-Date: unverified
+
+Alerts:
+  # Only the matching private confirmation from the CMI alias can trigger this Alert.
+  - Trigger: /tellraw
+    Async: false
+    Conditions:
+      - '#sender == #server.getConsoleSender()'
+      - >-
+        #command.matches('tellraw [.]?[A-Za-z0-9_]{1,16}
+        \Q{"text":"Sharing the balance leaderboard on Discord.","color":"gold"}\E')
+      - >-
+        (#online = #server.getPlayerExact(#args[0])) != null and #online.getName().equals(#args[0])
+        and #plugins['CMI'] != null and #plugins['CMI'].isEnabled()
+        and (#users = #plugins['CMI'].getPlayerManager().getAllUsers()) != null
+        and (#top = #plugins['CMI'].getEconomyManager().getLeaderboard()?.getTop(10)) != null and !#top.isEmpty()
+        and (#places = {'🥇','🥈','🥉','**#4**','**#5**','**#6**','**#7**','**#8**','**#9**','**#10**'}) != null
+        and (#lines = #top.![
+          #places[#top.indexOf(#this)] + '  `'
+          + (((#user = #users.get(#this.getKey()))?.getDisplayName(false) ?: '')
+          .replaceAll('(?i)[&§\u007f][0-9a-fklmnorx]|[^\p{L}\p{N} ._+-]', '').trim()
+          ?: (#user?.getName() ?: 'Unknown'))
+          + '`  ·  `' + T(java.lang.String).format(T(java.util.Locale).US, '$%,.2f', #this.getValue()) + '`'
+        ]) != null
+        and #args.addAll(1, {T(java.lang.String).join(T(java.lang.Character).toString(10), #lines), #lines.size().toString()})
+      - '#args.size() > 2 and #args[1].startsWith("🥇") and #args[2].matches("[0-9]+")'
+    Channel: global
+    IgnoreCancelled: true
+    Content: ""
+    Webhook:
+      Enabled: false
+    Embed:
+      Enabled: true
+      Color: "#F2C14E"
+      Title:
+        Text: "💰 Top ${#args[2]} balances"
+      # Protect dollar amounts from regex group substitution on DiscordSRV 1.30.5.
+      Description: '${T(java.util.regex.Matcher).quoteReplacement(#args[1])}'
+      Footer:
+        Text: "/baltop · /money · /account discord"
+      Timestamp: false
