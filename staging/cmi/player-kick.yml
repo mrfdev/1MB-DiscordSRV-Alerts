@@ -2,7 +2,7 @@
 # Description: Logs a CMI player kick with actor and reason.
 # Plugin: CMI
 # Alert-Version: 3.0.0
-# Alert-Build: 001
+# Alert-Build: 002
 # Status: candidate
 # Authors: mrfloris
 # Credit: boredmanplays
@@ -36,6 +36,6 @@ Alerts:
         Name: "Player kicked"
         Url: ""
       Description: |
-        `${#event.getBannedBy()?.getName() ?: 'Console'}` kicked **${T(org.bukkit.Bukkit).getOfflinePlayer(#event.getBanned()).getName() ?: 'Unknown'}** (`${#event.getBanned()}`).
+        `${#event.getBannedBy()?.getName() ?: 'Console'}` kicked `${T(org.bukkit.Bukkit).getOfflinePlayer(#event.getBanned()).getName() ?: 'Unknown'}` (`${#event.getBanned()}`).
         **Reason:** `${#event.getReason() ?: 'None provided'}`
       Timestamp: true

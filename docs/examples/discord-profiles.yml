@@ -1,0 +1,21 @@
+# Replace each Cmds list in place. Keep existing alias permissions and settings.
+# On 1MB, baltop discord lives in 1MB-discord-baltop.yml. The other two live
+# in 1MB-discord.yml. Both files are under plugins/CMI/CustomAlias.
+# The separate Jobs alias still has its original private confirmation.
+CustomAlias:
+  baltop discord:
+    Cmds:
+    - >-
+      cooldown:60?#! asConsole! minecraft:tellraw [playerName]
+      {"text":"Sharing the balance leaderboard on Discord.","color":"gold"}
+  account discord:
+    Cmds:
+    - >-
+      cooldown:60?#! asConsole! minecraft:tellraw [playerName]
+      {"text":"Sharing your account balances on Discord.","color":"green"}
+  fish discord:
+    Cmds:
+    - >-
+      cooldown:60?#! asConsole! minecraft:tellraw [playerName]
+      {"text":"Sharing your fishing profile on Discord.","color":"aqua","hover_event":{"action":"show_text","value":"Level: %pyrofishingpro_level% · Caught: %pyrofishingpro_totalfishcaught% · Entropy: %pyrofishingpro_entropy% · Wins: %pyrofishingpro_tournamentswon% · mcMMO: %mcmmo_level_fishing% · Fisherman: %jobsr_user_jlevel_Fisherman% · Cap: %jobsr_user_jmaxlvl_Fisherman%"}}
+    Tab: false

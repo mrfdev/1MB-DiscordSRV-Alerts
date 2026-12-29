@@ -1,0 +1,66 @@
+# Alert-ID: pyrofishingpro/fishing-profile
+# Description: Shares a fishing profile with PyroFishingPro stats, mcMMO fishing rank and the Fisherman job.
+# Plugin: PyroFishingPro
+# Alert-Version: 3.0.0
+# Alert-Build: 002
+# Status: candidate
+# Authors: mrfloris
+# License: GPL-3.0-or-later
+# Audience: player
+# Channel: global
+# Verified-DiscordSRV: unverified
+# Verified-Paper: unverified
+# Verified-Java: unverified
+# Required-Plugin: CMI 9.8.12.3
+# Required-Plugin: CMILib 1.6.1.6
+# Required-Plugin: PyroFishingPro 4.9.36
+# Required-Plugin: mcMMO 2.3.003
+# Required-Plugin: Jobs 5.2.6.7
+# Required-Plugin: PlaceholderAPI 2.12.4
+# Verified-Date: unverified
+
+Alerts:
+  # Resolve the current numeric values in CMI's private confirmation.
+  # Only the single mcMMO rank lookup runs in the background.
+  - Trigger: /tellraw
+    Async: true
+    Conditions:
+      - '#sender == #server.getConsoleSender()'
+      - >-
+        #command.matches('tellraw [.]?[A-Za-z0-9_]{1,16}
+        \Q{"text":"Sharing your fishing profile on Discord.","color":"aqua","hover_event":{"action":"show_text","value":"\ELevel: [0-9]{1,10} ·
+        Caught: [0-9]{1,10} · Entropy: [0-9]{1,10} · Wins: [0-9]{1,10} ·
+        mcMMO: [0-9]{1,10} · Fisherman: [0-9]{1,10} · Cap: [0-9]{1,10}"\}\}')
+      - '#plugins["mcMMO"] != null and #plugins["mcMMO"].isEnabled()'
+      - >-
+        (#stats = #command.substring(#command.indexOf('Level: '), #command.lastIndexOf('"')).split(' · ').![
+          T(java.lang.String).format(T(java.util.Locale).US, '%,d', T(java.lang.Long).parseLong(#this.split(': ')[1]))
+        ]) != null
+        and (#ranks = #plugins['mcMMO'].getDatabaseManager()?.readRank(#args[0])?.entrySet()) != null
+        and #args.addAll(1, {
+          #stats[0], #stats[1], #stats[2], #stats[3], #stats[4],
+          (#rank = #ranks.^[key != null and key.name().equals('FISHING')]?.value) > 0 ? 'Rank `#' + #rank + '`' : 'Unranked',
+          #stats[6].equals('0') ? '· Not joined' : '`' + #stats[5] + '/' + #stats[6] + '`'
+        })
+      - '#args.size() > 7 and #args[1].matches("[0-9,]+") and !#args[7].isBlank()'
+    Channel: global
+    IgnoreCancelled: true
+    Content: ""
+    Webhook:
+      Enabled: false
+    Embed:
+      Enabled: true
+      Color: "#62C6DE"
+      Title:
+        Text: "🎣 `${#args[0]}` · Fishing profile"
+      Description: |-
+        ## PyroFishing level `${#args[1]}`
+        🐟 **mcMMO** `${#args[5]}`  ·  ${#args[6]}
+        💼 **Fisherman** ${#args[7]}
+      Fields:
+        - 'Fish caught;`${#args[2]}`;true'
+        - 'Entropy;`${#args[3]}`;true'
+        - 'Tournament wins;`${#args[4]}`;true'
+      Footer:
+        Text: "/fish stats · /fishing · /jobs stats"
+      Timestamp: false

@@ -1,0 +1,47 @@
+# Alert-ID: cmi/maintenance-enabled-console-command
+# Description: Announces when the server console enables CMI maintenance mode.
+# Plugin: CMI
+# Alert-Version: 3.0.0
+# Alert-Build: 003
+# Status: candidate
+# Authors: mrfloris
+# Credit: Zrips
+# Origin-URL: https://github.com/mrfdev/CMI/blob/master/Resources/Add-ons/discordsrv/alert%20-%20cmi%20maintenance%20true%20-%20maintenance%20mode%20on%20event.yml
+# Origin-Version: 0.3.0
+# Origin-Build: 034
+# License: GPL-3.0-or-later
+# Audience: player
+# Channel: global
+# Verified-DiscordSRV: unverified
+# Verified-Paper: unverified
+# Verified-Java: unverified
+# Required-Plugin: CMI 9.8.9.9
+# Verified-Date: unverified
+
+Alerts:
+  - Trigger: org.bukkit.event.server.ServerCommandEvent
+    Async: false
+    Conditions:
+      - '#command != null and #command.trim().matches("(?i)cmi\s+maintenance(?:\s+.*)?")'
+      - '!#command.trim().matches(".*\s\?")'
+      - '#sender == #server.getConsoleSender()'
+      - '#plugins["CMI"] != null and #plugins["CMI"].isEnabled()'
+      # CMI takes the last leading true/false token. With none, it toggles the pre-command state.
+      - >-
+        (#command.trim().replaceFirst("(?i)^cmi\s+maintenance(?:\s+(true|false)(?=\s|$))*+.*", "$1")
+        ?: T(java.lang.Boolean).toString(!#plugins["CMI"].getConfigManager().isMaintenance())).equalsIgnoreCase("true")
+    Channel: global
+    IgnoreCancelled: true
+    Content: ""
+    Webhook:
+      Enabled: false
+    Embed:
+      Enabled: true
+      Color: "#E89138"
+      Title:
+        Text: "🛠️ Maintenance in progress"
+      # Only 1.30.5 needs regex replacement escaping before DiscordSRV formats the reason.
+      Description: |-
+        ## ${(#command.trim().replaceFirst('(?i)^cmi\s+maintenance(?:\s+(?:true|false)(?=\s|$))*+\s*', '') ?: #plugins['CMI'].getConfigManager().getMaintenanceMessage() ?: 'Please check back soon.').replace('\n', T(java.lang.Character).toString(10)).replace('\','\\' + T(java.lang.Character).toString(8203)).replaceAll('([*_~|`#>\[<])','\\\\$1').replace('@','@' + T(java.lang.Character).toString(8203)).replace('%','%' + T(java.lang.Character).toString(8203)).replace('{','\{').replaceAll('(?<=\n)(?=.)','## ').replaceAll('([\\$])', #discordsrv.getPluginMeta().getVersion() == '1.30.5' ? '\\$1' : '$1')}
+        -# Joining paused · <t:${T(java.time.Instant).now().getEpochSecond()}:t>
+      Timestamp: false

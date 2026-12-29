@@ -2,7 +2,7 @@
 # Description: Logs a temporary CMI player ban with Discord timestamps.
 # Plugin: CMI
 # Alert-Version: 3.0.0
-# Alert-Build: 002
+# Alert-Build: 003
 # Status: verified
 # Authors: mrfloris
 # Credit: Zrips
@@ -37,7 +37,7 @@ Alerts:
         Name: "CMI temporary ban"
         Url: ""
       Title:
-        Text: "${T(org.bukkit.Bukkit).getOfflinePlayer(#event.getBanned()).getName() ?: 'Unknown'} was temporarily banned"
+        Text: "`${T(org.bukkit.Bukkit).getOfflinePlayer(#event.getBanned()).getName() ?: 'Unknown'}` was temporarily banned"
         Url: ""
       Fields:
         - "Player:;`${T(org.bukkit.Bukkit).getOfflinePlayer(#event.getBanned()).getName() ?: 'Unknown'}`;true"

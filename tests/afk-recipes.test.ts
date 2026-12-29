@@ -90,7 +90,9 @@ describe("CMI AFK Recipes", () => {
     const embed = alert.Embed as { Title: { Text: string }; Fields: string[] };
     const title = embed.Title.Text.replace(/\$\{[^}]+\}/g, "{}");
 
-    expect(title).toBe(name === "enter" ? "💤 {} is AFK" : "👋 {} is back after\u00a0{}");
+    expect(title).toBe(name === "enter" ? "💤 `{}` is AFK" : "👋 `{}` is back after\u00a0{}");
+    expect(embed.Title.Text).toContain("#plugins['CMI'].getPlayerManager().getUser(#player)");
+    expect(embed.Title.Text).not.toContain(".replace('_'");
     expect(embed.Fields[0]).toContain("'Automatic'");
     expect(embed.Fields[0]).toContain("'Manual'");
     expect(embed.Fields[0]).toContain("'Manual · '");

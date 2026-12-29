@@ -2,7 +2,7 @@
 # Description: Announces every 25th mcMMO skill level as a compact milestone.
 # Plugin: mcMMO
 # Alert-Version: 3.0.0
-# Alert-Build: 001
+# Alert-Build: 003
 # Status: candidate
 # Authors: mrfloris
 # Credit: PseudoPanda
@@ -31,10 +31,10 @@ Alerts:
       Enabled: false
     Embed:
       Enabled: true
-      Color: "#869600"
+      Color: "#F2C14E"
       ThumbnailUrl: "{embedavatarurl}"
       Title:
-        Text: "{displayname} reached a mcMMO milestone"
+        Text: "🏆 `{displayname}` reached a mcMMO milestone"
         Url: ""
       Description: "**${#event.getSkill().toString()}** reached level **${#event.getSkillLevel()}**."
       Timestamp: true

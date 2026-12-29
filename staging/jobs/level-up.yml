@@ -2,7 +2,7 @@
 # Description: Announces a Jobs player reaching a new job level.
 # Plugin: Jobs Reborn
 # Alert-Version: 3.0.0
-# Alert-Build: 001
+# Alert-Build: 003
 # Status: candidate
 # Authors: mrfloris
 # Credit: Zrips
@@ -30,11 +30,11 @@ Alerts:
       Enabled: false
     Embed:
       Enabled: true
-      Color: "#00ff00"
+      Color: "#F2C14E"
       Title:
-        Text: "${#event.getPlayer().getName()} leveled up in ${#event.getJob().getName()}"
+        Text: "💼 `${#event.getPlayer().getName()}` leveled up in ${#event.getJob().getName()}"
         Url: ""
       Description: |
-        **${#event.getPlayer().getName()}** is now level **${#event.getLevel()}** as a **${#event.getJob().getName()}**.
+        `${#event.getPlayer().getName()}` is now level **${#event.getLevel()}** as a **${#event.getJob().getName()}**.
         Promotion: ${#event.getOldTitle().getName()} → ${#event.getNewTitle().getName()}
       Timestamp: true

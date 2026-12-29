@@ -1,0 +1,84 @@
+# Alert-ID: mcmmo/skill-profile
+# Description: Shares the requesting player's mcMMO power level, skills and ranks from a CMI alias.
+# Plugin: mcMMO
+# Alert-Version: 3.0.0
+# Alert-Build: 003
+# Status: candidate
+# Authors: mrfloris
+# License: GPL-3.0-or-later
+# Audience: player
+# Channel: global
+# Verified-DiscordSRV: unverified
+# Verified-Paper: unverified
+# Verified-Java: unverified
+# Required-Plugin: mcMMO 2.3.003
+# Required-Plugin: CMI 9.8.12.3
+# Required-Plugin: PlaceholderAPI 2.12.4
+# Verified-Date: unverified
+
+Alerts:
+  # CMI runs the private confirmation in docs/examples/mcmmo-skill-profile.yml
+  # only after the cooldown. DiscordSRV strips the minecraft: prefix.
+  - Trigger: /tellraw
+    Async: true
+    Conditions:
+      - '#sender == #server.getConsoleSender()'
+      - >-
+        #command.matches('tellraw [.]?[A-Za-z0-9_]{1,16}
+        \Q{"text":"Sharing your mcMMO profile on Discord.","color":"gold","hover_event":{"action":"show_text","value":"\EPower: [0-9]{1,10} ·
+        Mining: [0-9]{1,10} · Excavation: [0-9]{1,10} ·
+        Woodcutting: [0-9]{1,10} · Herbalism: [0-9]{1,10} · Fishing: [0-9]{1,10} ·
+        Taming: [0-9]{1,10} · Swords: [0-9]{1,10} · Axes: [0-9]{1,10} · Unarmed: [0-9]{1,10} ·
+        Archery: [0-9]{1,10} · Crossbows: [0-9]{1,10} · Tridents: [0-9]{1,10} ·
+        Maces: [0-9]{1,10} · Spears: [0-9]{1,10} · Acrobatics: [0-9]{1,10} ·
+        Alchemy: [0-9]{1,10} · Repair: [0-9]{1,10} · Smelting: [0-9]{1,10} · Salvage: [0-9]{1,10}"\}\}')
+      - '#plugins["mcMMO"] != null and #plugins["mcMMO"].isEnabled()'
+      # Use the same single background lookup as /mcrank. The null key is overall rank.
+      # DiscordSRV makes a fresh argument list for each Alert. Insert the formatted
+      # values after the name so every field uses the same snapshot.
+      - >-
+        (#ranks = #plugins['mcMMO'].getDatabaseManager()?.readRank(#args[0])?.entrySet()) != null
+        and #args.addAll(1, #command.substring(#command.indexOf('Power: '), #command.lastIndexOf('"')).split(' · ').![
+          T(java.lang.String).format(T(java.util.Locale).US, '`%,d`', T(java.lang.Long).parseLong(#this.split(': ')[1]))
+          + (!(#skill = #this.split(': ')[0]).matches('Power|Smelting|Salvage') and
+          (#rank = #ranks.^[key != null and key.name().equalsIgnoreCase(#skill)]?.value) > 0 ? ' · #' + #rank : '')
+        ])
+      # DiscordSRV can continue after an expression error. Require a completed snapshot.
+      - '#args.size() > 20 and #args[1].startsWith("`") and #args[20].startsWith("`")'
+    Channel: global
+    IgnoreCancelled: true
+    Content: ""
+    Webhook:
+      Enabled: false
+    Embed:
+      Enabled: true
+      Color: "#F2C14E"
+      Title:
+        Text: "⚡ `${#args[0]}` · mcMMO profile"
+      Description: |-
+        ## Power level ${#args[1]}
+        :mcmmosmelting: **Smelting** ${#args[19]}  ·  :mcmmosalvage: **Salvage** ${#args[20]}
+      Fields:
+        - ':mcmmomining: Mining;${#args[2]};true'
+        - ':mcmmoexcavation: Excavation;${#args[3]};true'
+        - ':mcmmowoodcutting: Woodcutting;${#args[4]};true'
+        - ':mcmmoherbalism: Herbalism;${#args[5]};true'
+        - ':mcmmofishing: Fishing;${#args[6]};true'
+        - ':mcmmotaming: Taming;${#args[7]};true'
+        - ':mcmmoswords: Swords;${#args[8]};true'
+        - ':mcmmoaxes: Axes;${#args[9]};true'
+        - ':mcmmounarmed: Unarmed;${#args[10]};true'
+        - ':mcmmoarchery: Archery;${#args[11]};true'
+        - ':mcmmocrossbows: Crossbows;${#args[12]};true'
+        - ':mcmmotridents: Tridents;${#args[13]};true'
+        - ':mcmmomaces: Maces;${#args[14]};true'
+        - ':mcmmospears: Spears;${#args[15]};true'
+        - ':mcmmoacrobatics: Acrobatics;${#args[16]};true'
+        - ':mcmmoalchemy: Alchemy;${#args[17]};true'
+        - ':mcmmorepair: Repair;${#args[18]};true'
+        - >-
+          🏆 In the top 10;${#args.subList(2, 19).?[#this.contains(' · #')].isEmpty() ? 'No ranks' :
+          '`' + #args.subList(2, 19).?[#this.matches('.*#([1-9]|10)')].size() + '` of 17'};true
+      Footer:
+        Text: "/mcstats · /mcrank · /mctop"
+      Timestamp: false

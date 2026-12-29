@@ -1,0 +1,82 @@
+# Alert-ID: jobs/player-profile
+# Description: Shares the requesting player's joined jobs, levels, limits and points from a CMI alias.
+# Plugin: Jobs Reborn
+# Alert-Version: 3.0.0
+# Alert-Build: 002
+# Status: candidate
+# Authors: mrfloris
+# License: GPL-3.0-or-later
+# Audience: player
+# Channel: global
+# Verified-DiscordSRV: unverified
+# Verified-Paper: unverified
+# Verified-Java: unverified
+# Required-Plugin: Jobs 5.2.6.7
+# Required-Plugin: CMI 9.8.12.3
+# Required-Plugin: CMILib 1.6.1.6
+# Verified-Date: unverified
+
+Alerts:
+  # Only the private confirmation in the jobs discord alias
+  # runs after the alias cooldown. DiscordSRV removes the minecraft: prefix.
+  - Trigger: /tellraw
+    Async: false
+    Conditions:
+      - '#sender == #server.getConsoleSender()'
+      - >-
+        #command.matches('tellraw [.]?[A-Za-z0-9_]{1,16}
+        \Q{"text":"Sharing your Jobs profile on Discord.","color":"gold"}\E')
+      - '#plugins["Jobs"] != null and #plugins["Jobs"].isEnabled()'
+      # Read the online player's cached Jobs data and permission limits on the
+      # server thread. Keep one snapshot in this Alert's own argument list.
+      - >-
+        (#online = #server.getPlayerExact(#args[0])) != null and #online.getName().equals(#args[0])
+        and (#manager = #plugins['Jobs'].getPlayerManager()) != null
+        and (#profile = #manager.getJobsPlayer(#online.getUniqueId())) != null
+        and (#points = #profile.getPointsData()) != null
+        and (#jobs = #profile.getJobProgression()) != null
+        and (#icons = {
+          'brewer':'⚗️', 'builder':'🧱', 'crafter':'🛠️', 'digger':'🪏',
+          'enchanter':'📖', 'explorer':'🧭', 'farmer':'🌾', 'fisherman':'🎣',
+          'hunter':'🏹', 'miner':'⛏️', 'weaponsmith':'⚔️', 'woodcutter':'🪓'
+        }) != null
+        and (#lines = #jobs.![
+          (#icons.get(#this.getJob().getName().toLowerCase(T(java.util.Locale).ROOT)) ?: '🔹')
+          + ' **' + #this.getJob().getJobFullName().replaceAll('[^\p{L}\p{N} _-]', '').trim()
+          + '** `' + #this.getLevel() + '/' + ((#cap = #profile.getMaxJobLevelAllowed(#this.getJob())) > 0 ? #cap : '∞')
+          + '`' + (#cap > 0 and #this.getLevel() >= #cap ? ' 🏆' : '')
+        ]) != null
+        and (#nl = T(java.lang.Character).toString(10)) != null
+        and (#joined = '`' + #jobs.size() + '/' + ((#limit = #manager.getMaxJobs(#profile)) < 0 ? '∞' : #limit) + '`') != null
+        and (#balance = T(java.lang.String).format(T(java.util.Locale).US, '`%,d`', #points.getCurrentPoints().intValue())) != null
+        and (#maxed = '`' + #lines.?[#this.endsWith('🏆')].size() + '`') != null
+        and (#mid = (#lines.size() + 1) / 2) >= 0
+        and #args.addAll(1, {
+          T(java.lang.String).format(T(java.util.Locale).US, '%,d', #profile.getTotalLevels()),
+          #lines.size() < 4 ? (#lines.isEmpty() ? 'No jobs yet. Try `/jobs browse` in game.' : T(java.lang.String).join(#nl, #lines))
+            : '**Joined** ' + #joined + '  ·  **Points** ' + #balance + '  ·  **Maxed** ' + #maxed,
+          #lines.size() < 4 ? 'Jobs joined' : #lines[0].replace('**', ''),
+          #lines.size() < 4 ? #joined + ' · ' + #maxed + ' maxed' : T(java.lang.String).join(#nl, #lines.subList(1, #mid)),
+          #lines.size() < 4 ? 'Jobs points' : #lines[#mid].replace('**', ''),
+          #lines.size() < 4 ? #balance : T(java.lang.String).join(#nl, #lines.subList(#mid + 1, #lines.size()))
+        })
+      - '#args.size() > 6 and #args[1].matches("[0-9,]+") and !#args[6].isBlank()'
+    Channel: global
+    IgnoreCancelled: true
+    Content: ""
+    Webhook:
+      Enabled: false
+    Embed:
+      Enabled: true
+      Color: "#F2C14E"
+      Title:
+        Text: "💼 `${#args[0]}` · Jobs profile"
+      Description: |-
+        ## Total levels `${#args[1]}`
+        ${#args[2]}
+      Fields:
+        - '${#args[3]};${#args[4]};true'
+        - '${#args[5]};${#args[6]};true'
+      Footer:
+        Text: "/jobs stats · /jobs browse · /jobs top"
+      Timestamp: false

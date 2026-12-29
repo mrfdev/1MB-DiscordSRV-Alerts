@@ -2,7 +2,7 @@
 # Description: Mirrors a CMI staff message to a Discord staff channel.
 # Plugin: CMI
 # Alert-Version: 3.0.0
-# Alert-Build: 003
+# Alert-Build: 004
 # Status: verified
 # Authors: mrfloris
 # Credit: Venko
@@ -36,5 +36,5 @@ Alerts:
         ImageUrl: "{embedavatarurl}"
         Name: "Staff chat"
         Url: ""
-      Description: "**${#event.getSentBy().getName()}**: ${#event.getMessage()}"
+      Description: "`${#event.getSentBy().getName()}`: ${#event.getMessage()}"
       Timestamp: true

@@ -2,7 +2,7 @@
 # Description: Announces when a visible player returns from CMI AFK mode, with mode, duration, and reason.
 # Plugin: CMI
 # Alert-Version: 3.0.0
-# Alert-Build: 011
+# Alert-Build: 012
 # Status: verified
 # Authors: mrfloris
 # Credit: Zrips
@@ -38,11 +38,13 @@ Alerts:
       Color: "#3BA55D"
       ThumbnailUrl: "{embedavatarurl}"
       Title:
-        # Four backslashes in this folded scalar preserve one through DiscordSRV's two formatting passes.
+        # Use the first visible nickname, display name or account name. Inline code keeps underscores literal.
         # Use JDK types only: the server thread cannot resolve plugin-private classes through SpEL T(...).
         # Nonbreaking spaces (U+00A0) keep "after" and the elapsed time together if the title wraps.
         Text: >-
-          👋 ${T(java.util.regex.Matcher).quoteReplacement(#player.getDisplayName().replaceAll('(?i)(?:(?<!<@)&|[§\u007f])[0-9a-fklmnorx]', '')).replace('_', '\\\\_')} is back after ${((#event.getTime() >= 86400000 ? (#event.getTime() / 86400000) + 'd ' : '') +
+          👋 `${T(java.util.regex.Matcher).quoteReplacement(
+          T(java.util.Arrays).asList(#plugins['CMI'].getPlayerManager().getUser(#player).getNickName(), #player.getDisplayName(), #player.getName())
+          .![(#this ?: '').replaceAll('(?i)(?:(?<!<@)&|[§\u007f])[0-9a-fklmnorx]|[`\r\n]', '').strip()].^[!#this.isEmpty()])}` is back after ${((#event.getTime() >= 86400000 ? (#event.getTime() / 86400000) + 'd ' : '') +
           ((#event.getTime() / 3600000) % 24 > 0 ? ((#event.getTime() / 3600000) % 24) + 'h ' : '') +
           ((#event.getTime() / 60000) % 60 > 0 ? ((#event.getTime() / 60000) % 60) + 'm ' : '') +
           (#event.getTime() < 60000 or (#event.getTime() / 1000) % 60 > 0 ? ((#event.getTime() / 1000) % 60) + 's' : '')).trim().replace(' ', ' ')}

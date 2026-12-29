@@ -1,0 +1,10 @@
+# Companion to staging/jobs/player-profile.yml. Replace the old broadcast list
+# in the existing alias, keeping local permissions. Only the player sees this
+# confirmation. Its exact text and color identify the request to DiscordSRV.
+CustomAlias:
+  jobs discord:
+    Cmds:
+    - >-
+      cooldown:60?#! asConsole! minecraft:tellraw [playerName]
+      {"text":"Sharing your Jobs profile on Discord.","color":"gold"}
+    Tab: false

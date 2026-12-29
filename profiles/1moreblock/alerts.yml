@@ -365,7 +365,7 @@ Alerts:
       # Show a crown every 1,000 power levels and the full profile every 100.
       Title:
         Text: >-
-          ${Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_power_level%').matches('[1-9][0-9]*000') ? '👑' : '🏆'} {displayname} reached power level `%mcmmo_power_level%`!
+          ${Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_power_level%').matches('[1-9][0-9]*000') ? '👑' : '🏆'} `{displayname}` reached power level `%mcmmo_power_level%`!
         Url: 'https://omgboards.com/threads/260970/'
       Description: |-
         ${T(java.lang.String).join(' | ', T(java.util.Arrays).asList(T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_excavation%'))).substring(1) + '|:mcmmoexcavation: Excavation `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_excavation%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_fishing%'))).substring(1) + '|:mcmmofishing: Fishing `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_fishing%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_herbalism%'))).substring(1) + '|:mcmmoherbalism: Herbalism `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_herbalism%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_mining%'))).substring(1) + '|:mcmmomining: Mining `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_mining%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_woodcutting%'))).substring(1) + '|:mcmmowoodcutting: Woodcutting `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_woodcutting%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_archery%'))).substring(1) + '|:mcmmoarchery: Archery `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_archery%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_axes%'))).substring(1) + '|:mcmmoaxes: Axes `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_axes%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_crossbows%'))).substring(1) + '|:mcmmocrossbows: Crossbows `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_crossbows%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_maces%'))).substring(1) + '|:mcmmomaces: Maces `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_maces%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_swords%'))).substring(1) + '|:mcmmoswords: Swords `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_swords%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_spears%'))).substring(1) + '|:mcmmospears: Spears `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_spears%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_taming%'))).substring(1) + '|:mcmmotaming: Taming `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_taming%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_tridents%'))).substring(1) + '|:mcmmotridents: Tridents `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_tridents%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_unarmed%'))).substring(1) + '|:mcmmounarmed: Unarmed `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_unarmed%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_acrobatics%'))).substring(1) + '|:mcmmoacrobatics: Acrobatics `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_acrobatics%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_alchemy%'))).substring(1) + '|:mcmmoalchemy: Alchemy `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_alchemy%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_repair%'))).substring(1) + '|:mcmmorepair: Repair `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_repair%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_salvage%'))).substring(1) + '|:mcmmosalvage: Salvage `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_salvage%') + '`', T(java.lang.String).valueOf(1000000 + T(java.lang.Integer).parseInt(Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_smelting%'))).substring(1) + '|:mcmmosmelting: Smelting `' + Class.forName('me.clip.placeholderapi.PlaceholderAPI').setPlaceholders(#event.getPlayer(), '%mcmmo_level_smelting%') + '`').stream().sorted(T(java.util.Comparator).reverseOrder()).limit(3).collect(T(java.util.stream.Collectors).toList())).replaceAll('[0-9][0-9][0-9][0-9][0-9][0-9][|]', '')}
@@ -550,36 +550,106 @@ Alerts:
         - ';-# Total players online: ${#server.onlinePlayers.size()};false'
 
   - Trigger: org.bukkit.event.player.PlayerCommandPreprocessEvent
-    Channel: global
+    Async: false
     Conditions:
-      - '#player.hasPermission("cmi.command.maintenance")'
-      - "(#command.split(\"\\s+|$\")[0].equals(\"cmi\"))"
-      - '(#args.size() > 1)'
-      - "(#command.split(\"\\s+|$\")[1].equals(\"maintenance\"))"
-      - "(#command.split(\"\\s+|$\")[2].equals(\"true\"))"
+      - '#command != null and #command.trim().matches("(?i)cmi\s+maintenance(?:\s+.*)?")'
+      - '!#command.trim().matches(".*\s\?")'
+      - '#player.hasPermission("cmi.command") and (#player.hasPermission("cmi.command.maintenance") or #player.hasPermission("cmi.command.*"))'
+      - '#plugins["CMI"] != null and #plugins["CMI"].isEnabled()'
+      # CMI takes the last leading true/false token. With none, it toggles the pre-command state.
+      - >-
+        (#command.trim().replaceFirst("(?i)^cmi\s+maintenance(?:\s+(true|false)(?=\s|$))*+.*", "$1")
+        ?: T(java.lang.Boolean).toString(!#plugins["CMI"].getConfigManager().isMaintenance())).equalsIgnoreCase("true")
+    Channel: global
+    IgnoreCancelled: true
+    Content: ""
+    Webhook:
+      Enabled: false
     Embed:
+      Enabled: true
       Color: "#E89138"
       Title:
         Text: "🛠️ Maintenance in progress"
       Description: |-
-        %cmi_maintenance_message%
+        ## ${T(java.util.regex.Matcher).quoteReplacement((#command.trim().replaceFirst('(?i)^cmi\s+maintenance(?:\s+(?:true|false)(?=\s|$))*+\s*', '') ?: #plugins['CMI'].getConfigManager().getMaintenanceMessage() ?: 'Please check back soon.').replace('\n', T(java.lang.Character).toString(10)).replace('\','\\' + T(java.lang.Character).toString(8203)).replaceAll('([*_~|`#>\[<])','\\\\$1').replace('@','@' + T(java.lang.Character).toString(8203)).replace('%','%' + T(java.lang.Character).toString(8203)).replace('{','\{').replaceAll('(?<=\n)(?=.)','## '))}
         -# Joining paused · <t:${T(java.time.Instant).now().getEpochSecond()}:t>
       Timestamp: false
 
   - Trigger: org.bukkit.event.player.PlayerCommandPreprocessEvent
-    Channel: global
+    Async: false
     Conditions:
-      - '#player.hasPermission("cmi.command.maintenance")'
-      - "(#command.split(\"\\s+|$\")[0].equals(\"cmi\"))"
-      - '(#args.size() > 1)'
-      - "(#command.split(\"\\s+|$\")[1].equals(\"maintenance\"))"
-      - "!(#command.split(\"\\s+|$\")[2].equals(\"true\"))"
+      - '#command != null and #command.trim().matches("(?i)cmi\s+maintenance(?:\s+.*)?")'
+      - '!#command.trim().matches(".*\s\?")'
+      - '#player.hasPermission("cmi.command") and (#player.hasPermission("cmi.command.maintenance") or #player.hasPermission("cmi.command.*"))'
+      - '#plugins["CMI"] != null and #plugins["CMI"].isEnabled()'
+      # CMI takes the last leading true/false token. With none, it toggles the pre-command state.
+      - >-
+        (#command.trim().replaceFirst("(?i)^cmi\s+maintenance(?:\s+(true|false)(?=\s|$))*+.*", "$1")
+        ?: T(java.lang.Boolean).toString(!#plugins["CMI"].getConfigManager().isMaintenance())).equalsIgnoreCase("false")
+    Channel: global
+    IgnoreCancelled: true
+    Content: ""
+    Webhook:
+      Enabled: false
     Embed:
+      Enabled: true
       Color: "#3BA55D"
       Title:
         Text: "✅ We're back online!"
       Description: |-
-        Maintenance is complete. Come join us!
+        ## Maintenance is complete. Come join us!
+        -# Server reopened · <t:${T(java.time.Instant).now().getEpochSecond()}:t>
+      Timestamp: false
+
+  - Trigger: org.bukkit.event.server.ServerCommandEvent
+    Async: false
+    Conditions:
+      - '#command != null and #command.trim().matches("(?i)cmi\s+maintenance(?:\s+.*)?")'
+      - '!#command.trim().matches(".*\s\?")'
+      - '#sender == #server.getConsoleSender()'
+      - '#plugins["CMI"] != null and #plugins["CMI"].isEnabled()'
+      # CMI takes the last leading true/false token. With none, it toggles the pre-command state.
+      - >-
+        (#command.trim().replaceFirst("(?i)^cmi\s+maintenance(?:\s+(true|false)(?=\s|$))*+.*", "$1")
+        ?: T(java.lang.Boolean).toString(!#plugins["CMI"].getConfigManager().isMaintenance())).equalsIgnoreCase("true")
+    Channel: global
+    IgnoreCancelled: true
+    Content: ""
+    Webhook:
+      Enabled: false
+    Embed:
+      Enabled: true
+      Color: "#E89138"
+      Title:
+        Text: "🛠️ Maintenance in progress"
+      Description: |-
+        ## ${T(java.util.regex.Matcher).quoteReplacement((#command.trim().replaceFirst('(?i)^cmi\s+maintenance(?:\s+(?:true|false)(?=\s|$))*+\s*', '') ?: #plugins['CMI'].getConfigManager().getMaintenanceMessage() ?: 'Please check back soon.').replace('\n', T(java.lang.Character).toString(10)).replace('\','\\' + T(java.lang.Character).toString(8203)).replaceAll('([*_~|`#>\[<])','\\\\$1').replace('@','@' + T(java.lang.Character).toString(8203)).replace('%','%' + T(java.lang.Character).toString(8203)).replace('{','\{').replaceAll('(?<=\n)(?=.)','## '))}
+        -# Joining paused · <t:${T(java.time.Instant).now().getEpochSecond()}:t>
+      Timestamp: false
+
+  - Trigger: org.bukkit.event.server.ServerCommandEvent
+    Async: false
+    Conditions:
+      - '#command != null and #command.trim().matches("(?i)cmi\s+maintenance(?:\s+.*)?")'
+      - '!#command.trim().matches(".*\s\?")'
+      - '#sender == #server.getConsoleSender()'
+      - '#plugins["CMI"] != null and #plugins["CMI"].isEnabled()'
+      # CMI takes the last leading true/false token. With none, it toggles the pre-command state.
+      - >-
+        (#command.trim().replaceFirst("(?i)^cmi\s+maintenance(?:\s+(true|false)(?=\s|$))*+.*", "$1")
+        ?: T(java.lang.Boolean).toString(!#plugins["CMI"].getConfigManager().isMaintenance())).equalsIgnoreCase("false")
+    Channel: global
+    IgnoreCancelled: true
+    Content: ""
+    Webhook:
+      Enabled: false
+    Embed:
+      Enabled: true
+      Color: "#3BA55D"
+      Title:
+        Text: "✅ We're back online!"
+      Description: |-
+        ## Maintenance is complete. Come join us!
         -# Server reopened · <t:${T(java.time.Instant).now().getEpochSecond()}:t>
       Timestamp: false
 
@@ -608,7 +678,7 @@ Alerts:
         Name: '🥾 %cmi_user_nameplate_prefix% ${#event.getPlayer().getDisplayName()}'
       Description: '**Kick reason:** ${#event.getReason()}'
 
-  # 1MoreBlock.com PlayerShopGUI+ alert Version 0.3.1, build 039 - /ah sell (public put on market) logging
+  # 1MoreBlock.com PlayerShopGUI+ alert Version 0.3.1, build 041 - /ah sell (public put on market) logging
   - Trigger: net.brcdev.playershopgui.event.CreateItemLotEvent
     Channel: global
     Embed:
@@ -616,11 +686,11 @@ Alerts:
       Title:
         Text: "🏷️ New market listing"
       Description: |-
-        **${#event.getQuantity()}× ${T(java.util.regex.Matcher).quoteReplacement(((#event.getItemStack().getItemMeta().displayName() == null) ? T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).builder().flattener(T(io.papermc.paper.text.PaperComponents).flattener()).build().serialize(T(net.kyori.adventure.text.Component).translatable(#event.getItemStack().translationKey())) : ((T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).plainText().serialize(#event.getItemStack().getItemMeta().displayName()).length() > 25) ? T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).plainText().serialize(#event.getItemStack().getItemMeta().displayName()).substring(0, 23) + '...' : T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).plainText().serialize(#event.getItemStack().getItemMeta().displayName())) + ' (' + T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).builder().flattener(T(io.papermc.paper.text.PaperComponents).flattener()).build().serialize(T(net.kyori.adventure.text.Component).translatable(#event.getItemStack().translationKey())) + ')').replace('\','\\' + T(java.lang.Character).toString(8203)).replaceAll('([*_~|`#>\[<])','\\\\$1').replace('@','@' + T(java.lang.Character).toString(8203)).replace('{','\{'))}** · `$${new java.text.DecimalFormat('#,##0.################', T(java.text.DecimalFormatSymbols).getInstance(T(java.util.Locale).US)).format(#event.getPrice())}`
-        -# Listed by ${#event.getPlayer().getName().replace('_', '\\\\_')} · /market
+        ### **${#event.getQuantity()}× ${T(java.util.regex.Matcher).quoteReplacement(((#event.getItemStack().getItemMeta().displayName() == null) ? T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).builder().flattener(T(io.papermc.paper.text.PaperComponents).flattener()).build().serialize(T(net.kyori.adventure.text.Component).translatable(#event.getItemStack().translationKey())) : ((T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).plainText().serialize(#event.getItemStack().getItemMeta().displayName()).length() > 25) ? T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).plainText().serialize(#event.getItemStack().getItemMeta().displayName()).substring(0, 23) + '...' : T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).plainText().serialize(#event.getItemStack().getItemMeta().displayName())) + ' (' + T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).builder().flattener(T(io.papermc.paper.text.PaperComponents).flattener()).build().serialize(T(net.kyori.adventure.text.Component).translatable(#event.getItemStack().translationKey())) + ')').replace('\','\\' + T(java.lang.Character).toString(8203)).replaceAll('([*_~|`#>\[<])',#discordsrv.getPluginMeta().getVersion() == '1.30.5' ? '\\\\$1' : '\\$1').replace('@','@' + T(java.lang.Character).toString(8203)).replace('{','\{'))}** · `$${new java.text.DecimalFormat('#,##0.################', T(java.text.DecimalFormatSymbols).getInstance(T(java.util.Locale).US)).format(#event.getPrice())}`
+        -# Listed by `${#event.getPlayer().getName()}` · /market
       Timestamp: false
 
-  # 1MoreBlock.com PlayerShopGUI+ alert Version 0.3.1, build 039 - /ah (public buy from market) logging
+  # 1MoreBlock.com PlayerShopGUI+ alert Version 0.3.1, build 041 - /ah (public buy from market) logging
   - Trigger: net.brcdev.playershopgui.event.PurchaseItemLotEvent
     Channel: global
     Embed:
@@ -628,8 +698,8 @@ Alerts:
       Title:
         Text: "🛒 Market purchase"
       Description: |-
-        **${#event.getQuantity()}× ${T(java.util.regex.Matcher).quoteReplacement(((#event.getItemStack().getItemMeta().displayName() == null) ? T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).builder().flattener(T(io.papermc.paper.text.PaperComponents).flattener()).build().serialize(T(net.kyori.adventure.text.Component).translatable(#event.getItemStack().translationKey())) : ((T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).plainText().serialize(#event.getItemStack().getItemMeta().displayName()).length() > 25) ? T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).plainText().serialize(#event.getItemStack().getItemMeta().displayName()).substring(0, 23) + '...' : T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).plainText().serialize(#event.getItemStack().getItemMeta().displayName())) + ' (' + T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).builder().flattener(T(io.papermc.paper.text.PaperComponents).flattener()).build().serialize(T(net.kyori.adventure.text.Component).translatable(#event.getItemStack().translationKey())) + ')').replace('\','\\' + T(java.lang.Character).toString(8203)).replaceAll('([*_~|`#>\[<])','\\\\$1').replace('@','@' + T(java.lang.Character).toString(8203)).replace('{','\{'))}** · `$${new java.text.DecimalFormat('#,##0.################', T(java.text.DecimalFormatSymbols).getInstance(T(java.util.Locale).US)).format(#event.getShopItem().getPrice())}`
-        -# ${#event.getBuyer().getName().replace('_', '\\\\_')} bought from ${#event.getSeller().getName().replace('_', '\\\\_')} · /market
+        ### **${#event.getQuantity()}× ${T(java.util.regex.Matcher).quoteReplacement(((#event.getItemStack().getItemMeta().displayName() == null) ? T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).builder().flattener(T(io.papermc.paper.text.PaperComponents).flattener()).build().serialize(T(net.kyori.adventure.text.Component).translatable(#event.getItemStack().translationKey())) : ((T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).plainText().serialize(#event.getItemStack().getItemMeta().displayName()).length() > 25) ? T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).plainText().serialize(#event.getItemStack().getItemMeta().displayName()).substring(0, 23) + '...' : T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).plainText().serialize(#event.getItemStack().getItemMeta().displayName())) + ' (' + T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).builder().flattener(T(io.papermc.paper.text.PaperComponents).flattener()).build().serialize(T(net.kyori.adventure.text.Component).translatable(#event.getItemStack().translationKey())) + ')').replace('\','\\' + T(java.lang.Character).toString(8203)).replaceAll('([*_~|`#>\[<])',#discordsrv.getPluginMeta().getVersion() == '1.30.5' ? '\\\\$1' : '\\$1').replace('@','@' + T(java.lang.Character).toString(8203)).replace('{','\{'))}** · `$${new java.text.DecimalFormat('#,##0.################', T(java.text.DecimalFormatSymbols).getInstance(T(java.util.Locale).US)).format(#event.getShopItem().getPrice())}`
+        -# `${#event.getBuyer().getName()}` bought from `${#event.getSeller().getName()}` · /market
       Timestamp: false
 
   # 1MoreBlock.com PlayerShopGUI+ Version 0.3.1, build 038 - internal /ah sell logging
@@ -772,10 +842,11 @@ Alerts:
       Color: "#ff4444"
       ThumbnailUrl: "https://mineskin.eu/avatar/{username}"
       Title:
-        Text: ":arrow_left: ${#player.getName()} has left the server"
+        Text: ":arrow_left: `${#player.getName()}` has left the server"
       Fields:
         - 'Realname:;[`${#player.getName()}`](https://namemc.com/profile/${#player.getUniqueId()});true'
-        - 'Nickname:;`{displayname}`;true'
+        - >-
+          Nickname:;`${T(java.util.regex.Matcher).quoteReplacement((#player.getDisplayName() ?: '').replaceAll('(?i)(?:(?<!<@)&|[§\u007f])[0-9a-fklmnorx]|[`\r\n]', '').strip() ?: #player.getName())}`;true
         - 'IP:;[`${#player.getAddress().getAddress().getHostAddress()}`](https://www.ip2location.com/demo/${#player.getAddress().getAddress().getHostAddress()});true'
         - 'UUID:;```${#player.getUniqueId()}```;false'
         - 'Location:;```/cmi tppos ${#player.getLocation().getBlockX()} ${#player.getLocation().getBlockY()} ${#player.getLocation().getBlockZ()} ${#player.getWorld().getName()}```;false'
@@ -787,7 +858,8 @@ Alerts:
           ```/cmi ban ${#player.getName()} rule broken - appeal on discord via a new ticket https://discord.gg/floris -s```
           ```/cmi ban ${#player.getName()} inappropriate username, change it and appeal via a ticket to rejoin https://discord.gg/floris -s```
           ;false'
-        - 'Quit Message:;${#event.getQuitMessage() != null ? #event.getQuitMessage() : "None"};false'
+        - >-
+          Quit Message:;`${T(java.util.regex.Matcher).quoteReplacement((#event.getQuitMessage() ?: '').replace('`','’').replaceAll('[\r\n]+',' ').strip() ?: 'None')}`;false
       Footer:
         Text: 'Total players online: ${#server.getOnlinePlayers().size()}'
 
@@ -797,10 +869,11 @@ Alerts:
       Color: "#ff4444"
       ThumbnailUrl: "https://mineskin.eu/avatar/{username}"
       Title:
-        Text: ":arrow_left: ${#player.getName()} has left the server"
+        Text: ":arrow_left: `${#player.getName()}` has left the server"
       Fields:
         - 'Realname:;[`${#player.getName()}`](https://namemc.com/profile/${#player.getUniqueId()});true'
-        - 'Nickname:;`{displayname}`;true'
+        - >-
+          Nickname:;`${T(java.util.regex.Matcher).quoteReplacement((#player.getDisplayName() ?: '').replaceAll('(?i)(?:(?<!<@)&|[§\u007f])[0-9a-fklmnorx]|[`\r\n]', '').strip() ?: #player.getName())}`;true
         - 'UUID:;```${#player.getUniqueId()}```;false'
         - 'Location:;```/cmi tppos ${#player.getLocation().getBlockX()} ${#player.getLocation().getBlockY()} ${#player.getLocation().getBlockZ()} ${#player.getWorld().getName()}```;false'
         - 'Gamemode:;`${#player.getGameMode().name().toLowerCase()}`;true'
@@ -811,14 +884,15 @@ Alerts:
           ```/cmi ban ${#player.getName()} rule broken - appeal on discord via a new ticket https://discord.gg/floris -s```
           ```/cmi ban ${#player.getName()} inappropriate username, change it and appeal via a ticket to rejoin https://discord.gg/floris -s```
           ;false'
-        - 'Quit Message:;${#event.getQuitMessage() != null ? #event.getQuitMessage() : "None"};false'
+        - >-
+          Quit Message:;`${T(java.util.regex.Matcher).quoteReplacement((#event.getQuitMessage() ?: '').replace('`','’').replaceAll('[\r\n]+',' ').strip() ?: 'None')}`;false
       Footer:
         Text: 'Total players online: ${#server.getOnlinePlayers().size()}'
 # Alert-ID: cmi/afk-enter
 # Description: Announces when a visible player enters automatic or manual CMI AFK mode.
 # Plugin: CMI
 # Alert-Version: 3.0.0
-# Alert-Build: 008
+# Alert-Build: 009
 # Status: verified
 # Authors: mrfloris
 # Credit: Zrips
@@ -852,10 +926,12 @@ Alerts:
       Color: "#E89138"
       ThumbnailUrl: "{embedavatarurl}"
       Title:
-        # Four backslashes in this folded scalar preserve one through DiscordSRV's two formatting passes.
+        # Use the first visible nickname, display name or account name. Inline code keeps underscores literal.
         # Use JDK types only: the server thread cannot resolve plugin-private classes through SpEL T(...).
         Text: >-
-          💤 ${T(java.util.regex.Matcher).quoteReplacement(#player.getDisplayName().replaceAll('(?i)(?:(?<!<@)&|[§\u007f])[0-9a-fklmnorx]', '')).replace('_', '\\\\_')} is AFK
+          💤 `${T(java.util.regex.Matcher).quoteReplacement(
+          T(java.util.Arrays).asList(#plugins['CMI'].getPlayerManager().getUser(#player).getNickName(), #player.getDisplayName(), #player.getName())
+          .![(#this ?: '').replaceAll('(?i)(?:(?<!<@)&|[§\u007f])[0-9a-fklmnorx]|[`\r\n]', '').strip()].^[!#this.isEmpty()])}` is AFK
         Url: ""
       Fields:
         - "AFK reason:;`${#event.getType().toString() == 'auto' ? 'Automatic' : (#plugins['CMI'].getPlayerManager().getUser(#player).getAfkReason() == null or #plugins['CMI'].getPlayerManager().getUser(#player).getAfkReason().trim().isEmpty() ? 'Manual' : 'Manual · ' + #plugins['CMI'].getPlayerManager().getUser(#player).getAfkReason())}`;true"
@@ -865,7 +941,7 @@ Alerts:
 # Description: Announces when a visible player returns from CMI AFK mode, with mode, duration, and reason.
 # Plugin: CMI
 # Alert-Version: 3.0.0
-# Alert-Build: 011
+# Alert-Build: 012
 # Status: verified
 # Authors: mrfloris
 # Credit: Zrips
@@ -899,11 +975,13 @@ Alerts:
       Color: "#3BA55D"
       ThumbnailUrl: "{embedavatarurl}"
       Title:
-        # Four backslashes in this folded scalar preserve one through DiscordSRV's two formatting passes.
+        # Use the first visible nickname, display name or account name. Inline code keeps underscores literal.
         # Use JDK types only: the server thread cannot resolve plugin-private classes through SpEL T(...).
         # Nonbreaking spaces (U+00A0) keep "after" and the elapsed time together if the title wraps.
         Text: >-
-          👋 ${T(java.util.regex.Matcher).quoteReplacement(#player.getDisplayName().replaceAll('(?i)(?:(?<!<@)&|[§\u007f])[0-9a-fklmnorx]', '')).replace('_', '\\\\_')} is back after ${((#event.getTime() >= 86400000 ? (#event.getTime() / 86400000) + 'd ' : '') +
+          👋 `${T(java.util.regex.Matcher).quoteReplacement(
+          T(java.util.Arrays).asList(#plugins['CMI'].getPlayerManager().getUser(#player).getNickName(), #player.getDisplayName(), #player.getName())
+          .![(#this ?: '').replaceAll('(?i)(?:(?<!<@)&|[§\u007f])[0-9a-fklmnorx]|[`\r\n]', '').strip()].^[!#this.isEmpty()])}` is back after ${((#event.getTime() >= 86400000 ? (#event.getTime() / 86400000) + 'd ' : '') +
           ((#event.getTime() / 3600000) % 24 > 0 ? ((#event.getTime() / 3600000) % 24) + 'h ' : '') +
           ((#event.getTime() / 60000) % 60 > 0 ? ((#event.getTime() / 60000) % 60) + 'm ' : '') +
           (#event.getTime() < 60000 or (#event.getTime() / 1000) % 60 > 0 ? ((#event.getTime() / 1000) % 60) + 's' : '')).trim().replace(' ', ' ')}
@@ -949,7 +1027,7 @@ Alerts:
       Color: "#3BA55D"
       Title:
         Text: >-
-          🎣 ${#event.getName().replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '').replace('_', '\\\\_')}
+          🎣 ${#event.getName().replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '').replace('_', #discordsrv.getPluginMeta().getVersion() == '1.30.5' ? '\\\\_' : '\\_')}
       Description: |-
         Grab your rod and join in!
         -# Tournament started · <t:${T(java.time.Instant).now().getEpochSecond()}:f>
@@ -976,10 +1054,10 @@ Alerts:
       Color: "#3BA55D"
       Title:
         Text: >-
-          🎣 ${#event.getMessage().getContentRaw().split('[|]', -1)[1].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '').replace('_', '\\\\_')}
-      # Keep each medal with its name. Four backslashes escape underscores through both formatting passes.
+          🎣 ${#event.getMessage().getContentRaw().split('[|]', -1)[1].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '').replace('_', #discordsrv.getPluginMeta().getVersion() == '1.30.5' ? '\\\\_' : '\\_')}
+      # Keep each medal with its name. Inline code protects all three player names.
       Description: |-
-        🥇 **${#event.getMessage().getContentRaw().split('[|]', -1)[2].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '').replace('_', '\\\\_')}** 🥈 ${#event.getMessage().getContentRaw().split('[|]', -1)[3].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '').replace('_', '\\\\_')} 🥉 ${#event.getMessage().getContentRaw().split('[|]', -1)[4].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '').replace('_', '\\\\_')}
+        🥇 **`${#event.getMessage().getContentRaw().split('[|]', -1)[2].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '')}`** 🥈 `${#event.getMessage().getContentRaw().split('[|]', -1)[3].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '')}` 🥉 `${#event.getMessage().getContentRaw().split('[|]', -1)[4].replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '')}`
         -# Tournament ended · <t:${#event.getMessage().getTimeCreated().toEpochSecond()}:f>
       Timestamp: false
   - Trigger: me.arsmagica.API.PyroFishCatchEvent
@@ -997,7 +1075,261 @@ Alerts:
       Color: "#62C6DE"
       Title:
         Text: >-
-          🎣 ${#event.getPlayer().getName().replace('_', '\\\\_')} caught ${#event.getItemStack() != null && #event.getItemStack().hasItemMeta() && #event.getItemStack().getItemMeta().hasDisplayName() ? T(java.util.regex.Matcher).quoteReplacement(#event.getItemStack().getItemMeta().getDisplayName().replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '').replaceAll('([*_~|])', '\\\\$1')) : 'fish #' + #event.getFishNumber()}!
+          🎣 `${#event.getPlayer().getName()}` caught ${#event.getItemStack() != null && #event.getItemStack().hasItemMeta() && #event.getItemStack().getItemMeta().hasDisplayName() ? T(java.util.regex.Matcher).quoteReplacement(#event.getItemStack().getItemMeta().getDisplayName().replaceAll('(?i)[§&][0-9a-fk-orx]', '').replace('`', '').replaceAll('([*_~|])', #discordsrv.getPluginMeta().getVersion() == '1.30.5' ? '\\\\$1' : '\\$1')) : 'fish #' + #event.getFishNumber()}!
       Description: |-
         -# ${#event.getTier()} tier${#event.isHotspot() ? ' · Hotspot bonus' : ''} · <t:${T(java.time.Instant).now().getEpochSecond()}:t>
+      Timestamp: false
+  # CMI runs the private confirmation in docs/examples/mcmmo-skill-profile.yml
+  # only after the cooldown. DiscordSRV strips the minecraft: prefix.
+  - Trigger: /tellraw
+    Async: true
+    Conditions:
+      - '#sender == #server.getConsoleSender()'
+      - >-
+        #command.matches('tellraw [.]?[A-Za-z0-9_]{1,16}
+        \Q{"text":"Sharing your mcMMO profile on Discord.","color":"gold","hover_event":{"action":"show_text","value":"\EPower: [0-9]{1,10} ·
+        Mining: [0-9]{1,10} · Excavation: [0-9]{1,10} ·
+        Woodcutting: [0-9]{1,10} · Herbalism: [0-9]{1,10} · Fishing: [0-9]{1,10} ·
+        Taming: [0-9]{1,10} · Swords: [0-9]{1,10} · Axes: [0-9]{1,10} · Unarmed: [0-9]{1,10} ·
+        Archery: [0-9]{1,10} · Crossbows: [0-9]{1,10} · Tridents: [0-9]{1,10} ·
+        Maces: [0-9]{1,10} · Spears: [0-9]{1,10} · Acrobatics: [0-9]{1,10} ·
+        Alchemy: [0-9]{1,10} · Repair: [0-9]{1,10} · Smelting: [0-9]{1,10} · Salvage: [0-9]{1,10}"\}\}')
+      - '#plugins["mcMMO"] != null and #plugins["mcMMO"].isEnabled()'
+      # Use the same single background lookup as /mcrank. The null key is overall rank.
+      # DiscordSRV makes a fresh argument list for each Alert. Insert the formatted
+      # values after the name so every field uses the same snapshot.
+      - >-
+        (#ranks = #plugins['mcMMO'].getDatabaseManager()?.readRank(#args[0])?.entrySet()) != null
+        and #args.addAll(1, #command.substring(#command.indexOf('Power: '), #command.lastIndexOf('"')).split(' · ').![
+          T(java.lang.String).format(T(java.util.Locale).US, '`%,d`', T(java.lang.Long).parseLong(#this.split(': ')[1]))
+          + (!(#skill = #this.split(': ')[0]).matches('Power|Smelting|Salvage') and
+          (#rank = #ranks.^[key != null and key.name().equalsIgnoreCase(#skill)]?.value) > 0 ? ' · #' + #rank : '')
+        ])
+      # DiscordSRV can continue after an expression error. Require a completed snapshot.
+      - '#args.size() > 20 and #args[1].startsWith("`") and #args[20].startsWith("`")'
+    Channel: global
+    IgnoreCancelled: true
+    Content: ""
+    Webhook:
+      Enabled: false
+    Embed:
+      Enabled: true
+      Color: "#F2C14E"
+      Title:
+        Text: "⚡ `${#args[0]}` · mcMMO profile"
+      Description: |-
+        ## Power level ${#args[1]}
+        :mcmmosmelting: **Smelting** ${#args[19]}  ·  :mcmmosalvage: **Salvage** ${#args[20]}
+      Fields:
+        - ':mcmmomining: Mining;${#args[2]};true'
+        - ':mcmmoexcavation: Excavation;${#args[3]};true'
+        - ':mcmmowoodcutting: Woodcutting;${#args[4]};true'
+        - ':mcmmoherbalism: Herbalism;${#args[5]};true'
+        - ':mcmmofishing: Fishing;${#args[6]};true'
+        - ':mcmmotaming: Taming;${#args[7]};true'
+        - ':mcmmoswords: Swords;${#args[8]};true'
+        - ':mcmmoaxes: Axes;${#args[9]};true'
+        - ':mcmmounarmed: Unarmed;${#args[10]};true'
+        - ':mcmmoarchery: Archery;${#args[11]};true'
+        - ':mcmmocrossbows: Crossbows;${#args[12]};true'
+        - ':mcmmotridents: Tridents;${#args[13]};true'
+        - ':mcmmomaces: Maces;${#args[14]};true'
+        - ':mcmmospears: Spears;${#args[15]};true'
+        - ':mcmmoacrobatics: Acrobatics;${#args[16]};true'
+        - ':mcmmoalchemy: Alchemy;${#args[17]};true'
+        - ':mcmmorepair: Repair;${#args[18]};true'
+        - >-
+          🏆 In the top 10;${#args.subList(2, 19).?[#this.contains(' · #')].isEmpty() ? 'No ranks' :
+          '`' + #args.subList(2, 19).?[#this.matches('.*#([1-9]|10)')].size() + '` of 17'};true
+      Footer:
+        Text: "/mcstats · /mcrank · /mctop"
+      Timestamp: false
+  # Only the private confirmation in the jobs discord alias
+  # runs after the alias cooldown. DiscordSRV removes the minecraft: prefix.
+  - Trigger: /tellraw
+    Async: false
+    Conditions:
+      - '#sender == #server.getConsoleSender()'
+      - >-
+        #command.matches('tellraw [.]?[A-Za-z0-9_]{1,16}
+        \Q{"text":"Sharing your Jobs profile on Discord.","color":"gold"}\E')
+      - '#plugins["Jobs"] != null and #plugins["Jobs"].isEnabled()'
+      # Read the online player's cached Jobs data and permission limits on the
+      # server thread. Keep one snapshot in this Alert's own argument list.
+      - >-
+        (#online = #server.getPlayerExact(#args[0])) != null and #online.getName().equals(#args[0])
+        and (#manager = #plugins['Jobs'].getPlayerManager()) != null
+        and (#profile = #manager.getJobsPlayer(#online.getUniqueId())) != null
+        and (#points = #profile.getPointsData()) != null
+        and (#jobs = #profile.getJobProgression()) != null
+        and (#icons = {
+          'brewer':'⚗️', 'builder':'🧱', 'crafter':'🛠️', 'digger':'🪏',
+          'enchanter':'📖', 'explorer':'🧭', 'farmer':'🌾', 'fisherman':'🎣',
+          'hunter':'🏹', 'miner':'⛏️', 'weaponsmith':'⚔️', 'woodcutter':'🪓'
+        }) != null
+        and (#lines = #jobs.![
+          (#icons.get(#this.getJob().getName().toLowerCase(T(java.util.Locale).ROOT)) ?: '🔹')
+          + ' **' + #this.getJob().getJobFullName().replaceAll('[^\p{L}\p{N} _-]', '').trim()
+          + '** `' + #this.getLevel() + '/' + ((#cap = #profile.getMaxJobLevelAllowed(#this.getJob())) > 0 ? #cap : '∞')
+          + '`' + (#cap > 0 and #this.getLevel() >= #cap ? ' 🏆' : '')
+        ]) != null
+        and (#nl = T(java.lang.Character).toString(10)) != null
+        and (#joined = '`' + #jobs.size() + '/' + ((#limit = #manager.getMaxJobs(#profile)) < 0 ? '∞' : #limit) + '`') != null
+        and (#balance = T(java.lang.String).format(T(java.util.Locale).US, '`%,d`', #points.getCurrentPoints().intValue())) != null
+        and (#maxed = '`' + #lines.?[#this.endsWith('🏆')].size() + '`') != null
+        and (#mid = (#lines.size() + 1) / 2) >= 0
+        and #args.addAll(1, {
+          T(java.lang.String).format(T(java.util.Locale).US, '%,d', #profile.getTotalLevels()),
+          #lines.size() < 4 ? (#lines.isEmpty() ? 'No jobs yet. Try `/jobs browse` in game.' : T(java.lang.String).join(#nl, #lines))
+            : '**Joined** ' + #joined + '  ·  **Points** ' + #balance + '  ·  **Maxed** ' + #maxed,
+          #lines.size() < 4 ? 'Jobs joined' : #lines[0].replace('**', ''),
+          #lines.size() < 4 ? #joined + ' · ' + #maxed + ' maxed' : T(java.lang.String).join(#nl, #lines.subList(1, #mid)),
+          #lines.size() < 4 ? 'Jobs points' : #lines[#mid].replace('**', ''),
+          #lines.size() < 4 ? #balance : T(java.lang.String).join(#nl, #lines.subList(#mid + 1, #lines.size()))
+        })
+      - '#args.size() > 6 and #args[1].matches("[0-9,]+") and !#args[6].isBlank()'
+    Channel: global
+    IgnoreCancelled: true
+    Content: ""
+    Webhook:
+      Enabled: false
+    Embed:
+      Enabled: true
+      Color: "#F2C14E"
+      Title:
+        Text: "💼 `${#args[0]}` · Jobs profile"
+      Description: |-
+        ## Total levels `${#args[1]}`
+        ${#args[2]}
+      Fields:
+        - '${#args[3]};${#args[4]};true'
+        - '${#args[5]};${#args[6]};true'
+      Footer:
+        Text: "/jobs stats · /jobs browse · /jobs top"
+      Timestamp: false
+  # Only the matching private confirmation from the CMI alias can trigger this Alert.
+  - Trigger: /tellraw
+    Async: false
+    Conditions:
+      - '#sender == #server.getConsoleSender()'
+      - >-
+        #command.matches('tellraw [.]?[A-Za-z0-9_]{1,16}
+        \Q{"text":"Sharing the balance leaderboard on Discord.","color":"gold"}\E')
+      - >-
+        (#online = #server.getPlayerExact(#args[0])) != null and #online.getName().equals(#args[0])
+        and #plugins['CMI'] != null and #plugins['CMI'].isEnabled()
+        and (#users = #plugins['CMI'].getPlayerManager().getAllUsers()) != null
+        and (#top = #plugins['CMI'].getEconomyManager().getLeaderboard()?.getTop(10)) != null and !#top.isEmpty()
+        and (#places = {'🥇','🥈','🥉','**#4**','**#5**','**#6**','**#7**','**#8**','**#9**','**#10**'}) != null
+        and (#lines = #top.![
+          #places[#top.indexOf(#this)] + '  `'
+          + (((#user = #users.get(#this.getKey()))?.getDisplayName(false) ?: '')
+          .replaceAll('(?i)[&§\u007f][0-9a-fklmnorx]|[^\p{L}\p{N} ._+-]', '').trim()
+          ?: (#user?.getName() ?: 'Unknown'))
+          + '`  ·  `' + T(java.lang.String).format(T(java.util.Locale).US, '$%,.2f', #this.getValue()) + '`'
+        ]) != null
+        and #args.addAll(1, {T(java.lang.String).join(T(java.lang.Character).toString(10), #lines), #lines.size().toString()})
+      - '#args.size() > 2 and #args[1].startsWith("🥇") and #args[2].matches("[0-9]+")'
+    Channel: global
+    IgnoreCancelled: true
+    Content: ""
+    Webhook:
+      Enabled: false
+    Embed:
+      Enabled: true
+      Color: "#F2C14E"
+      Title:
+        Text: "💰 Top ${#args[2]} balances"
+      Description: '${#args[1]}'
+      Footer:
+        Text: "/baltop · /money · /account discord"
+      Timestamp: false
+  # Only the matching private confirmation from the CMI alias can trigger this Alert.
+  - Trigger: /tellraw
+    Async: false
+    Conditions:
+      - '#sender == #server.getConsoleSender()'
+      - >-
+        #command.matches('tellraw [.]?[A-Za-z0-9_]{1,16}
+        \Q{"text":"Sharing your account balances on Discord.","color":"green"}\E')
+      - >-
+        (#online = #server.getPlayerExact(#args[0])) != null and #online.getName().equals(#args[0])
+        and #plugins['CMI'] != null and #plugins['CMI'].isEnabled()
+        and #plugins['Jobs'] != null and #plugins['Jobs'].isEnabled()
+        and #plugins['PlaceholderAPI'] != null and #plugins['PlaceholderAPI'].isEnabled()
+        and (#user = #plugins['CMI'].getPlayerManager().getAllUsers().get(#online.getUniqueId())) != null
+        and (#money = #user.getBalance()) != null and T(java.lang.Double).isFinite(#money)
+        and (#points = #plugins['Jobs'].getPlayerManager().getJobsPlayer(#online.getUniqueId())?.getPointsData()?.getCurrentPoints()) != null
+        and T(java.lang.Double).isFinite(#points)
+        and (#papi = #plugins['PlaceholderAPI'].getLocalExpansionManager()) != null
+        and (#welcome = (#papi.getExpansion('pyrowelcomespro')?.onRequest(#online,'points') ?: 'Unavailable')) != null
+        and (#votes = (#papi.getExpansion('votingplugin')?.onRequest(#online,'Points') ?: 'Unavailable')) != null
+        and #args.addAll(1, {
+          T(java.lang.String).format(T(java.util.Locale).US, '$%,.2f', #money),
+          #welcome.matches('-?[0-9]{1,10}') ? T(java.lang.String).format(T(java.util.Locale).US, '%,d', T(java.lang.Long).parseLong(#welcome)) : 'Unavailable',
+          #votes.matches('-?[0-9]{1,10}') ? T(java.lang.String).format(T(java.util.Locale).US, '%,d', T(java.lang.Long).parseLong(#votes)) : 'Unavailable',
+          T(java.lang.String).format(T(java.util.Locale).US, '%,.1f', #points).replaceFirst('[.]0$', '')
+        })
+      - '#args.size() > 4 and #args[1].startsWith("$") and !#args[4].isBlank()'
+    Channel: global
+    IgnoreCancelled: true
+    Content: ""
+    Webhook:
+      Enabled: false
+    Embed:
+      Enabled: true
+      Color: "#43B581"
+      Title:
+        Text: "💳 `${#args[0]}` · Account balances"
+      Description: '## Money `${#args[1]}`'
+      Fields:
+        - '⭐ Points;`${#args[2]}`;true'
+        - '🗳️ Vote points;`${#args[3]}`;true'
+        - '💼 Jobs points;`${#args[4]}`;true'
+      Footer:
+        Text: "/money · /points · /vote points · /jobs points"
+      Timestamp: false
+  # Resolve the current numeric values in CMI's private confirmation.
+  # Only the single mcMMO rank lookup runs in the background.
+  - Trigger: /tellraw
+    Async: true
+    Conditions:
+      - '#sender == #server.getConsoleSender()'
+      - >-
+        #command.matches('tellraw [.]?[A-Za-z0-9_]{1,16}
+        \Q{"text":"Sharing your fishing profile on Discord.","color":"aqua","hover_event":{"action":"show_text","value":"\ELevel: [0-9]{1,10} ·
+        Caught: [0-9]{1,10} · Entropy: [0-9]{1,10} · Wins: [0-9]{1,10} ·
+        mcMMO: [0-9]{1,10} · Fisherman: [0-9]{1,10} · Cap: [0-9]{1,10}"\}\}')
+      - '#plugins["mcMMO"] != null and #plugins["mcMMO"].isEnabled()'
+      - >-
+        (#stats = #command.substring(#command.indexOf('Level: '), #command.lastIndexOf('"')).split(' · ').![
+          T(java.lang.String).format(T(java.util.Locale).US, '%,d', T(java.lang.Long).parseLong(#this.split(': ')[1]))
+        ]) != null
+        and (#ranks = #plugins['mcMMO'].getDatabaseManager()?.readRank(#args[0])?.entrySet()) != null
+        and #args.addAll(1, {
+          #stats[0], #stats[1], #stats[2], #stats[3], #stats[4],
+          (#rank = #ranks.^[key != null and key.name().equals('FISHING')]?.value) > 0 ? 'Rank `#' + #rank + '`' : 'Unranked',
+          #stats[6].equals('0') ? '· Not joined' : '`' + #stats[5] + '/' + #stats[6] + '`'
+        })
+      - '#args.size() > 7 and #args[1].matches("[0-9,]+") and !#args[7].isBlank()'
+    Channel: global
+    IgnoreCancelled: true
+    Content: ""
+    Webhook:
+      Enabled: false
+    Embed:
+      Enabled: true
+      Color: "#48BDE0"
+      Title:
+        Text: "🎣 `${#args[0]}` · Fishing profile"
+      Description: |-
+        ## PyroFishing level `${#args[1]}`
+        🐟 **mcMMO** `${#args[5]}`  ·  ${#args[6]}
+        💼 **Fisherman** ${#args[7]}
+      Fields:
+        - 'Fish caught;`${#args[2]}`;true'
+        - 'Entropy;`${#args[3]}`;true'
+        - 'Tournament wins;`${#args[4]}`;true'
+      Footer:
+        Text: "/fish stats · /fishing · /jobs stats"
       Timestamp: false

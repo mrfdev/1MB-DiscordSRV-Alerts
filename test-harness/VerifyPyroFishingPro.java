@@ -34,6 +34,7 @@ import java.util.regex.Pattern;
 public class VerifyPyroFishingPro {
     private static final Pattern EXPRESSIONS = Pattern.compile("\\\\([^\\\\])|\\$\\{(.+?)}");
     private static int checks;
+    private static RelayConfiguration discord;
 
     private static void check(boolean result, String message) {
         checks++;
@@ -76,7 +77,7 @@ public class VerifyPyroFishingPro {
         for (Object condition : (List<?>) alert.get("Conditions")) {
             var expression = new SpELExpressionBuilder((String) condition).withVariable("event", event);
             if (event instanceof DiscordGuildMessageSentEvent sent) {
-                expression.withVariable("discordsrv", new RelayConfiguration()).withVariable("jda", sent.getJda());
+                expression.withVariable("discordsrv", discord).withVariable("jda", sent.getJda());
             }
             Boolean result = expression.evaluate(event, Boolean.class);
             check(result != null, "Condition returned null: " + condition);
@@ -99,7 +100,8 @@ public class VerifyPyroFishingPro {
         return PlainTextComponentSerializer.plainText().serialize(MessageUtil.reserializeToMinecraft(message));
     }
 
-    public static class RelayConfiguration {
+    public record RelayConfiguration(String getVersion) {
+        public RelayConfiguration getPluginMeta() { return this; }
         public Map<String, String> getChannels() { return Map.of("pfp-results", "private-relay"); }
     }
 
@@ -169,7 +171,8 @@ public class VerifyPyroFishingPro {
 
     private static String replayText(String template, Object event, Map<String, String> placeholders) {
         String expressions = NamedValueFormatter.format(template, EXPRESSIONS,
-            expression -> new SpELExpressionBuilder(expression).withVariable("event", event).evaluate(event));
+            expression -> new SpELExpressionBuilder(expression).withVariable("event", event)
+                .withVariable("discordsrv", discord).evaluate(event));
         String result = NamedValueFormatter.format(expressions, key -> "{" + key + "}");
         // Explicit static PlaceholderAPI fixture values, not a live provider or scheduler.
         for (var placeholder : placeholders.entrySet()) result = result.replace(placeholder.getKey(), placeholder.getValue());
@@ -182,7 +185,7 @@ public class VerifyPyroFishingPro {
         String title = replayText((String) ((Map<?, ?>) embed.get("Title")).get("Text"), event, Map.of());
         String player = event.getPlayer().getName();
         String expected = "🎣 " + player + " caught " + fish + "!";
-        check(title.equals(expected.replace("_", "\\_")), "Incorrect rare catch title: " + title);
+        check(title.equals("🎣 `" + player + "` caught " + fish.replace("_", "\\_") + "!"), "Incorrect rare catch title: " + title);
         check(visible(title).equals(expected), "Discord-visible catch changed: " + title);
 
         long before = System.currentTimeMillis() / 1000;
@@ -198,12 +201,12 @@ public class VerifyPyroFishingPro {
 
     private static void checkPodium(String context, Podium podium, String tournament, List<String> winners) {
         String title = "🎣 " + tournament;
-        String row = "🥇\u00a0**" + winners.get(0) + "**\u2003🥈\u00a0" + winners.get(1) + "\u2003🥉\u00a0" + winners.get(2);
-        String expected = row.replace("_", "\\_") + "\n-# Tournament ended · <t:1797101160:f>";
+        String row = "🥇\u00a0**`" + winners.get(0) + "`**\u2003🥈\u00a0`" + winners.get(1) + "`\u2003🥉\u00a0`" + winners.get(2) + "`";
+        String expected = row + "\n-# Tournament ended · <t:1797101160:f>";
         check(podium.title().equals(title.replace("_", "\\_")), context + " incorrect title: " + podium.title());
         check(visible(podium.title()).equals(title), context + " visible title changed: " + podium.title());
         check(podium.description().equals(expected), context + " expected " + expected + " but rendered " + podium.description());
-        check(visible(podium.description().lines().findFirst().orElseThrow()).equals(row.replace("**", "")),
+        check(visible(podium.description().lines().findFirst().orElseThrow()).equals(row.replace("**", "").replace("`", "")),
             context + " Discord-visible names changed: " + podium.description());
     }
 
@@ -233,7 +236,7 @@ public class VerifyPyroFishingPro {
     private static void resultsReplay(String source, List<Map<?, ?>> alerts) throws ReflectiveOperationException {
         List<String> fresh = List.of("Fresh_First", "FreshSecond", ".FreshThird");
         Map<String, String> old = winnerPlaceholders(List.of("OLD_First", "OLD_Second", "OLD_Third"));
-        for (String scenario : List.of("three", "one", "overwrite", "underscores", "empty", "cancel")) {
+        for (String scenario : List.of("three", "one", "overwrite", "underscores", "mixed", "empty", "cancel")) {
             List<Podium> output = new ArrayList<>();
             String tournament = scenario.equals("underscores") ? "_Most_Fish_" : "Most Fish Caught";
             // Replay the ordering established by the recorded 4.9.31 runtime investigation:
@@ -244,6 +247,7 @@ public class VerifyPyroFishingPro {
             List<String> expected = switch (scenario) {
                 case "one" -> List.of("Fresh_First", "N/A", "N/A");
                 case "underscores" -> List.of("_angler_", ".Bed_rock", "__Third__");
+                case "mixed" -> List.of("___name_", "name_name_", "_name__");
                 default -> fresh;
             };
             if (hasResults) {
@@ -257,10 +261,15 @@ public class VerifyPyroFishingPro {
             check(output.size() == (hasResults ? 1 : 0), context + " emitted " + output.size() + " podiums: " + output);
             if (hasResults) checkPodium(context, output.getFirst(), tournament, expected);
         }
-        System.out.println("PASS: " + source + " results replay (three, one, overwrite, underscores, empty, cancel)");
+        System.out.println("PASS: " + source + " results replay (three, one, overwrite, underscores, mixed, empty, cancel)");
     }
 
     public static void main(String[] args) throws Exception {
+        var source = NamedValueFormatter.class.getProtectionDomain().getCodeSource().getLocation();
+        try (JarFile jar = new JarFile(Path.of(source.toURI()).toFile())) {
+            Map<?, ?> plugin = new Yaml(new SafeConstructor()).load(jar.getInputStream(jar.getJarEntry("plugin.yml")));
+            discord = new RelayConfiguration((String) plugin.get("version"));
+        }
         try (JarFile jar = new JarFile(args[0])) {
             Map<?, ?> plugin = new Yaml(new SafeConstructor()).load(jar.getInputStream(jar.getJarEntry("plugin.yml")));
             System.out.println("Inspecting " + plugin.get("name") + " " + plugin.get("version") + " (from plugin.yml)");
@@ -285,6 +294,8 @@ public class VerifyPyroFishingPro {
             new FishItem(true, "Rouge Fish")), "Rouge Fish");
         checkRareCatch(rare, new PyroFishCatchEvent(player("Long_Fisher_Name"), "Divine", 7, true,
             new FishItem(true, "§b🐟 Epic Player Fish - Sea_Lion")), "🐟 Epic Player Fish - Sea_Lion");
+        checkRareCatch(rare, new PyroFishCatchEvent(player("___name_"), "Mythical", 7, true,
+            new FishItem(true, "§a_Sea_Queen_")), "_Sea_Queen_");
         for (String tier : List.of("Bronze", "Silver", "Gold", "Diamond", "Platinum", "Mythical", "Divine", "mYtHiCaL", "Unknown")) {
             for (boolean hotspot : List.of(false, true)) {
                 PyroFishCatchEvent event = new PyroFishCatchEvent(player, tier, 7, hotspot, named);

@@ -2,7 +2,7 @@
 # Description: Logs a permanent CMI player ban with actor, reason, and identity.
 # Plugin: CMI
 # Alert-Version: 3.0.0
-# Alert-Build: 002
+# Alert-Build: 003
 # Status: verified
 # Authors: mrfloris
 # Credit: Zrips
@@ -36,6 +36,6 @@ Alerts:
         Name: "Player banned"
         Url: ""
       Description: |
-        `${#event.getBannedBy()?.getName() ?: 'Console'}` permanently banned **${T(org.bukkit.Bukkit).getOfflinePlayer(#event.getBanned()).getName() ?: 'Unknown'}** (`${#event.getBanned()}`).
+        `${#event.getBannedBy()?.getName() ?: 'Console'}` permanently banned `${T(org.bukkit.Bukkit).getOfflinePlayer(#event.getBanned()).getName() ?: 'Unknown'}` (`${#event.getBanned()}`).
         **Reason:** `${#event.getReason() ?: 'None provided'}`
       Timestamp: true
