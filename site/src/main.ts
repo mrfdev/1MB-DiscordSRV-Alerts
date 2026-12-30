@@ -1,5 +1,8 @@
 import "./styles.css";
+import "./night.css";
 import type { CatalogRecord as CatalogRecipe, CollectionConfig, LogicalChannel } from "../../src/types.js";
+import { icon, recipeIcon } from "./icons.js";
+import { yamlViewer } from "./viewer.js";
 import { buildSelection, copyYaml, yamlDownloadUrl } from "./yaml.js";
 
 interface CatalogData {
@@ -38,6 +41,9 @@ const preview = element<HTMLTextAreaElement>("builder-yaml");
 const copySelection = element<HTMLButtonElement>("copy-selection");
 const downloadSelection = element<HTMLAnchorElement>("download-selection");
 const builderStatus = element("builder-status");
+const switchView = element<HTMLButtonElement>("switch-view");
+const classicPlaceholder = searchInput.placeholder;
+let night = document.documentElement.dataset.theme === "night";
 
 let catalog: CatalogData | undefined;
 let activeRecipeId = "";
@@ -56,6 +62,7 @@ function queryState(): { query: string; plugin: string; channel: string; recipe:
 
 function updateUrl(): void {
   const params = new URLSearchParams();
+  if (night) params.set("theme", "night");
   const query = searchInput.value.trim();
   if (query) params.set("q", query);
   if (pluginFilter.value) params.set("plugin", pluginFilter.value);
@@ -64,6 +71,33 @@ function updateUrl(): void {
   const search = params.toString();
   window.history.replaceState(null, "", `${window.location.pathname}${search ? `?${search}` : ""}`);
 }
+
+function applyView(): void {
+  document.documentElement.dataset.theme = night ? "night" : "classic";
+  document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content = night ? "#10121b" : "#0b1017";
+  document.querySelector<HTMLAnchorElement>(".brand")!.href = night ? "./?theme=night" : "./";
+  searchInput.placeholder = night ? "Search recipes…" : classicPlaceholder;
+  const label = night ? "Classic view" : "Night view";
+  switchView.replaceChildren(icon(night ? "panels" : "moon"), node("span", undefined, label));
+  switchView.setAttribute("aria-label", "Switch to " + label);
+  switchView.title = label;
+  switchView.hidden = false;
+}
+
+for (const [selector, name] of [
+  ["#open-builder", "layers"], [".search-control", "search"], [".catalog-meta a", "download"]
+] as const) {
+  const graphic = icon(name);
+  graphic.classList.add("night-only");
+  document.querySelector(selector)!.prepend(graphic);
+}
+applyView();
+switchView.addEventListener("click", () => {
+  night = !night;
+  applyView();
+  if (catalog) render();
+  else updateUrl();
+});
 
 function searchableText(recipe: CatalogRecipe): string {
   return [
@@ -192,7 +226,7 @@ function renderBuilder(): void {
 function renderList(recipes: CatalogRecipe[]): void {
   recipeList.replaceChildren();
   emptyState.hidden = recipes.length > 0;
-  resultCount.textContent = `${recipes.length} verified Recipe${recipes.length === 1 ? "" : "s"}`;
+  resultCount.textContent = `${recipes.length} ${night ? "recipe" : "verified Recipe"}${recipes.length === 1 ? "" : "s"}`;
 
   for (const recipe of recipes) {
     const item = node("div", "recipe-item");
@@ -206,6 +240,7 @@ function renderList(recipes: CatalogRecipe[]): void {
 
     const top = node("span", "recipe-row-top");
     top.append(node("strong", "recipe-name", recipeName(recipe)));
+    if (night) button.append(recipeIcon(recipe.id));
     top.append(badge(recipe.plugin));
     top.append(badge(recipe.channel, `channel-${recipe.channel}`));
     button.append(top, node("span", "recipe-description", recipe.description));
@@ -214,10 +249,21 @@ function renderList(recipes: CatalogRecipe[]): void {
     button.append(trigger);
     button.addEventListener("click", () => {
       activeRecipeId = recipe.id;
-      render();
-      if (window.matchMedia("(max-width: 899px)").matches) detail.scrollIntoView({ behavior: "smooth", block: "start" });
+      for (const row of recipeList.querySelectorAll(".recipe-row")) {
+        row.classList.toggle("active", row === button);
+        row.setAttribute("aria-pressed", String(row === button));
+      }
+      renderDetail(recipe);
+      updateUrl();
+      if (window.matchMedia("(max-width: 899px)").matches) {
+        detail.focus({ preventScroll: true });
+        detail.scrollIntoView({ block: "start" });
+      } else if (night && detail.getBoundingClientRect().top < 60) {
+        detail.scrollIntoView({ block: "start" });
+      }
     });
-    item.append(select, button);
+    if (night) item.append(button, select);
+    else item.append(select, button);
     recipeList.append(item);
   }
 }
@@ -240,6 +286,7 @@ function externalLink(label: string, href: string, className?: string): HTMLAnch
 
 function renderDetail(recipe: CatalogRecipe | undefined): void {
   detail.replaceChildren();
+  detail.tabIndex = -1;
   if (!recipe) {
     detail.append(node("div", "detail-placeholder", "Choose a Recipe to inspect its trigger and YAML."));
     return;
@@ -306,15 +353,9 @@ function renderDetail(recipe: CatalogRecipe | undefined): void {
   });
   origins.append(originList);
 
-  const codeSection = node("section", "code-section");
-  const pre = node("pre");
-  pre.append(node("code", undefined, recipe.yaml));
-  codeSection.append(node("h3", undefined, "Full Recipe YAML"), pre);
-
-  detail.append(heading, actions, hint, copyStatus, manualCopy, triggerBlock, facts, requirements, origins, codeSection);
+  const gallery = node("section", "detail-section screenshot-gallery");
 
   if (recipe.screenshots.length > 0) {
-    const gallery = node("section", "detail-section screenshot-gallery");
     gallery.append(node("h3", undefined, "Output examples"));
     gallery.append(node("p", undefined, "Screenshots show earlier tests. The current Recipe may use different wording, colors or timestamps."));
     for (const screenshot of recipe.screenshots) {
@@ -324,8 +365,69 @@ function renderDetail(recipe: CatalogRecipe | undefined): void {
       image.loading = "lazy";
       gallery.append(image);
     }
-    detail.append(gallery);
   }
+
+  if (!night) {
+    const codeSection = node("section", "code-section");
+    const pre = node("pre");
+    pre.append(node("code", undefined, recipe.yaml));
+    codeSection.append(node("h3", undefined, "Full Recipe YAML"), pre);
+    detail.append(heading, actions, hint, copyStatus, manualCopy, triggerBlock, facts, requirements, origins, codeSection);
+    if (recipe.screenshots.length) detail.append(gallery);
+    return;
+  }
+
+  const back = node("button", "back-to-results", "Back to recipes");
+  back.prepend(icon("back"));
+  back.addEventListener("click", () => {
+    recipeList.querySelector<HTMLButtonElement>(".active")?.focus({ preventScroll: true });
+    document.querySelector(".catalog")!.scrollIntoView({ block: "start" });
+  });
+  const title = node("h2", "recipe-name", recipeName(recipe));
+  const verified = node("span", "verified", "Verified");
+  verified.prepend(icon("check"));
+  title.append(verified);
+  titleGroup.replaceChildren(title, node("div", "recipe-meta",
+    `${recipe.plugin}  ·  #${recipe.channel}  ·  v${recipe.version}  ·  b${recipe.build}`));
+  copyEntry.prepend(icon("copy"));
+  copyEntry.title = "Copy one entry for an existing Alerts: list";
+  copyFile.prepend(icon("copy"));
+  download.replaceChildren(icon("download"));
+  download.title = "Download Recipe";
+  download.setAttribute("aria-label", download.title);
+  actions.replaceChildren(copyEntry, download);
+  heading.replaceChildren(recipeIcon(recipe.id), titleGroup, actions);
+  sourceLink.append(icon("source"));
+
+  const summary = node("section", "recipe-info");
+  summary.append(triggerBlock, requirements, facts);
+  if (recipe.originUrls.length) summary.append(origins);
+  const panels = [
+    { title: "YAML", mark: icon("code"), content: yamlViewer(recipe.yaml, download.download, copyFile) },
+    { title: "Details", mark: icon("info"), content: summary }
+  ];
+  if (recipe.screenshots.length) {
+    panels.push({ title: `Examples (${recipe.screenshots.length})`, mark: icon("image"), content: gallery });
+  }
+  const modes = node("div", "recipe-modes");
+  modes.setAttribute("role", "group");
+  modes.setAttribute("aria-label", "Recipe view");
+  const buttons = panels.map(({ title, mark, content }, index) => {
+    const button = node("button", undefined, title);
+    button.prepend(mark);
+    button.setAttribute("aria-pressed", String(index === 0));
+    content.hidden = index !== 0;
+    button.addEventListener("click", () => {
+      panels.forEach((panel, i) => {
+        panel.content.hidden = index !== i;
+        buttons[i]!.setAttribute("aria-pressed", String(index === i));
+      });
+    });
+    return button;
+  });
+  modes.append(...buttons, sourceLink);
+  detail.append(back, heading, node("p", "summary", recipe.description), copyStatus, manualCopy, modes,
+    ...panels.map(panel => panel.content), hint);
 }
 
 function render(): void {
@@ -337,6 +439,8 @@ function render(): void {
 }
 
 function hydrateFromUrl(): void {
+  night = new URLSearchParams(window.location.search).get("theme") === "night";
+  applyView();
   const state = queryState();
   searchInput.value = state.query;
   pluginFilter.value = state.plugin;
