@@ -160,21 +160,27 @@ Alerts:
         Name: '**MSG SPY**'
       Description: "Whisper by `{username}`, Location: `/tppos %player_x% %player_y% %player_z% #{world}` \n ```\n/${#command}```"
   - Trigger: org.bukkit.event.player.PlayerCommandPreprocessEvent
-    Channel: global
+    Async: false
     Conditions:
-      - "(#command.split(\"\\s+|$\")[0].equals(\"cmi\"))"
-      - '(#args.size() > 1)'
-      - "(#command.split(\"\\s+|$\")[1].equals(\"broadcast\"))"
-      - '#player.hasPermission("cmi.command.broadcast") == true'
+      # Ignore an empty message or a lone ! after the command.
+      - '#command != null and #command.trim().matches("(?i)(?:cmi\s+)?(?:broadcast|bc)\s+(?!!$)\S.*")'
+      - '#player.hasPermission("cmi.command.broadcast")'
+    Channel: global
+    IgnoreCancelled: true
+    Content: ""
+    Webhook:
+      Enabled: false
     Embed:
+      Enabled: true
       Color: "#F2C14E"
       Author:
         ImageUrl: "{embedavatarurl}"
-        Name: "📢 Server announcement"
-      # Highlight the announcement as an md heading. Separate backticks to keep the code block intact.
+        # An empty author name removes the entire row, including its avatar.
+        Name: '${#command.trim().matches("(?i)(?:cmi\s+)?(?:broadcast|bc)\s+!.*") ? "" : "📢 Server announcement"}'
+      # Strip one leading ! and keep the md fence intact. Only 1.30.5 needs extra replacement escaping.
       Description: |-
         ```md
-        # ${T(java.util.regex.Matcher).quoteReplacement(#command.trim().replaceFirst("(?i)^(?:cmi\s+broadcast|bc)\s+", "").replace('\','\\' + T(java.lang.Character).toString(8203)).replace('`','`' + T(java.lang.Character).toString(8203)).replace('@','@' + T(java.lang.Character).toString(8203)).replace('{','\{'))}
+        # ${#command.trim().replaceFirst("(?i)^(?:cmi\s+)?(?:broadcast|bc)\s+!?\s*", "").replace('\','\\' + T(java.lang.Character).toString(8203)).replace('`','`' + T(java.lang.Character).toString(8203)).replace('@','@' + T(java.lang.Character).toString(8203)).replace('{','\{').replaceAll('([\\$])', #discordsrv.getPluginMeta().getVersion() == '1.30.5' ? '\\$1' : '$1')}
         ```
       Footer:
         Text: "Posted by ${#player.getName()}"
@@ -183,7 +189,8 @@ Alerts:
   - Trigger: org.bukkit.event.server.ServerCommandEvent
     Async: false
     Conditions:
-      - '#command != null and #command.trim().matches("(?i)(?:cmi\s+broadcast|bc)\s+\S.*")'
+      # Ignore an empty message or a lone ! after the command.
+      - '#command != null and #command.trim().matches("(?i)(?:cmi\s+)?(?:broadcast|bc)\s+(?!!$)\S.*")'
       - '#sender == #server.getConsoleSender()'
     Channel: global
     IgnoreCancelled: false
@@ -195,11 +202,12 @@ Alerts:
       Color: "#F2C14E"
       Author:
         ImageUrl: "{botavatarurl}"
-        Name: "📢 Server announcement"
-      # Highlight the announcement as an md heading. Separate backticks to keep the code block intact.
+        # An empty author name removes the entire row, including its avatar.
+        Name: '${#command.trim().matches("(?i)(?:cmi\s+)?(?:broadcast|bc)\s+!.*") ? "" : "📢 Server announcement"}'
+      # Strip one leading ! and keep the md fence intact. Only 1.30.5 needs extra replacement escaping.
       Description: |-
         ```md
-        # ${T(java.util.regex.Matcher).quoteReplacement(#command.trim().replaceFirst("(?i)^(?:cmi\s+broadcast|bc)\s+", "").replace('\','\\' + T(java.lang.Character).toString(8203)).replace('`','`' + T(java.lang.Character).toString(8203)).replace('@','@' + T(java.lang.Character).toString(8203)).replace('{','\{'))}
+        # ${#command.trim().replaceFirst("(?i)^(?:cmi\s+)?(?:broadcast|bc)\s+!?\s*", "").replace('\','\\' + T(java.lang.Character).toString(8203)).replace('`','`' + T(java.lang.Character).toString(8203)).replace('@','@' + T(java.lang.Character).toString(8203)).replace('{','\{').replaceAll('([\\$])', #discordsrv.getPluginMeta().getVersion() == '1.30.5' ? '\\$1' : '$1')}
         ```
       Footer:
         Text: "Posted by Console"
