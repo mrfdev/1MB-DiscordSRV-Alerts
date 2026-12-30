@@ -1,8 +1,8 @@
 # Alert-ID: cmi/broadcast-console-command
-# Description: Mirrors cmi broadcast and bc messages from the server console to Discord.
+# Description: Mirrors console CMI broadcasts to Discord. Start the message with ! to hide the announcement header.
 # Plugin: CMI
 # Alert-Version: 3.0.0
-# Alert-Build: 007
+# Alert-Build: 008
 # Status: verified
 # Authors: mrfloris
 # Credit: Zrips
@@ -23,7 +23,8 @@ Alerts:
   - Trigger: org.bukkit.event.server.ServerCommandEvent
     Async: false
     Conditions:
-      - '#command != null and #command.trim().matches("(?i)(?:cmi\s+broadcast|bc)\s+\S.*")'
+      # Ignore an empty message or a lone ! after the command.
+      - '#command != null and #command.trim().matches("(?i)(?:cmi\s+)?(?:broadcast|bc)\s+(?!!$)\S.*")'
       - '#sender == #server.getConsoleSender()'
     Channel: global
     IgnoreCancelled: false
@@ -35,11 +36,12 @@ Alerts:
       Color: "#F2C14E"
       Author:
         ImageUrl: "{botavatarurl}"
-        Name: "📢 Server announcement"
-      # Highlight the announcement as an md heading. Separate backticks to keep the code block intact.
+        # An empty author name removes the entire row, including its avatar.
+        Name: '${#command.trim().matches("(?i)(?:cmi\s+)?(?:broadcast|bc)\s+!.*") ? "" : "📢 Server announcement"}'
+      # Strip one leading ! and keep the md fence intact. Only 1.30.5 needs extra replacement escaping.
       Description: |-
         ```md
-        # ${T(java.util.regex.Matcher).quoteReplacement(#command.trim().replaceFirst("(?i)^(?:cmi\s+broadcast|bc)\s+", "").replace('\','\\' + T(java.lang.Character).toString(8203)).replace('`','`' + T(java.lang.Character).toString(8203)).replace('@','@' + T(java.lang.Character).toString(8203)).replace('{','\{'))}
+        # ${#command.trim().replaceFirst("(?i)^(?:cmi\s+)?(?:broadcast|bc)\s+!?\s*", "").replace('\','\\' + T(java.lang.Character).toString(8203)).replace('`','`' + T(java.lang.Character).toString(8203)).replace('@','@' + T(java.lang.Character).toString(8203)).replace('{','\{').replaceAll('([\\$])', #discordsrv.getPluginMeta().getVersion() == '1.30.5' ? '\\$1' : '$1')}
         ```
       Footer:
         Text: "Posted by Console"

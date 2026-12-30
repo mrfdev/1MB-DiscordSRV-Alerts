@@ -24,6 +24,8 @@ Use this palette for player-facing DiscordSRV classic embeds. Staff and audit lo
 
 ## Server announcements
 
+Show the avatar and 📢 Server announcement row by default. When a CMI broadcast message starts with `!`, omit that row and remove only the first `!`. Both formats keep the gold border, highlighted message, sender and timestamp.
+
 For [CMI broadcasts](../alerts/cmi/broadcast-console-command.yml), put the message in a fenced `md` code block with a leading `# `. This restores the blue heading seen in the original Discord examples. Discord controls the exact color and font size. Keep attribution outside the block in `Embed.Footer.Text` and use `Embed.Timestamp: true` so the sender and local time share the smaller native footer.
 
 The [Live Profile](../profiles/1moreblock/README.md#public-alert-layouts) shows how the public layouts fit together. For a reusable example, see the [booster end Recipe](../alerts/mcmmo/xp-rate-stop.yml).

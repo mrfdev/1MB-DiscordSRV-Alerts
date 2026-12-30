@@ -1,8 +1,8 @@
 # Alert-ID: cmi/broadcast-player-command
-# Description: Mirrors a permitted in-game CMI broadcast command to Discord.
+# Description: Mirrors permitted in-game CMI broadcasts to Discord. Start the message with ! to hide the announcement header.
 # Plugin: CMI
 # Alert-Version: 3.0.0
-# Alert-Build: 004
+# Alert-Build: 005
 # Status: candidate
 # Authors: mrfloris
 # Credit: Zrips
@@ -22,9 +22,9 @@ Alerts:
   - Trigger: org.bukkit.event.player.PlayerCommandPreprocessEvent
     Async: false
     Conditions:
-      - '#command != null and #command.toLowerCase().startsWith("cmi broadcast ")'
-      - '#command.split(" ", 3).length > 2 and !#command.split(" ", 3)[2].trim().isEmpty()'
-      - '#event.getPlayer().hasPermission("cmi.command.broadcast")'
+      # Ignore an empty message or a lone ! after the command.
+      - '#command != null and #command.trim().matches("(?i)(?:cmi\s+)?(?:broadcast|bc)\s+(?!!$)\S.*")'
+      - '#player.hasPermission("cmi.command.broadcast")'
     Channel: global
     IgnoreCancelled: true
     Content: ""
@@ -35,11 +35,12 @@ Alerts:
       Color: "#F2C14E"
       Author:
         ImageUrl: "{embedavatarurl}"
-        Name: "📢 Server announcement"
-      # Highlight the announcement as an md heading. Separate backticks to keep the code block intact.
+        # An empty author name removes the entire row, including its avatar.
+        Name: '${#command.trim().matches("(?i)(?:cmi\s+)?(?:broadcast|bc)\s+!.*") ? "" : "📢 Server announcement"}'
+      # Strip one leading ! and keep the md fence intact. Only 1.30.5 needs extra replacement escaping.
       Description: |-
         ```md
-        # ${T(java.util.regex.Matcher).quoteReplacement(#command.trim().replaceFirst("(?i)^(?:cmi\s+broadcast|bc)\s+", "").replace('\','\\' + T(java.lang.Character).toString(8203)).replace('`','`' + T(java.lang.Character).toString(8203)).replace('@','@' + T(java.lang.Character).toString(8203)).replace('{','\{'))}
+        # ${#command.trim().replaceFirst("(?i)^(?:cmi\s+)?(?:broadcast|bc)\s+!?\s*", "").replace('\','\\' + T(java.lang.Character).toString(8203)).replace('`','`' + T(java.lang.Character).toString(8203)).replace('@','@' + T(java.lang.Character).toString(8203)).replace('{','\{').replaceAll('([\\$])', #discordsrv.getPluginMeta().getVersion() == '1.30.5' ? '\\$1' : '$1')}
         ```
       Footer:
         Text: "Posted by ${#player.getName()}"

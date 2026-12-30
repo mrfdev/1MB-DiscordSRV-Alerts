@@ -14,6 +14,8 @@ No DiscordSRV bot configuration, account links, credentials, logs, worlds, datab
 
 ## Live runtime
 
+On 2026-12-30, [compact CMI broadcasts](#afk-and-broadcasts) kept the total at **48 Alerts**. The offline replay used Paper 26.4.1 build 94 and DiscordSRV 1.30.6 build 50. Only DiscordSRV needs a reload for this change.
+
 On 2026-12-28 (server time), 1MoreBlock **3.15.0** moved to **48 Alerts** with [compact Jobs](#jobs-profile) and the [balance, account and fishing reports](#balance-account-and-fishing-reports). Reload DiscordSRV first and check that 48 Alerts register, then reload CMI. The local replay used Paper 26.4.1 build 91, DiscordSRV 1.30.6 build 50 and CMI 9.8.12.3.
 
 On 2026-12-27, the [Jobs profile](#jobs-profile) brought the live file on 1MoreBlock **3.14.12** to **45 Alerts**.
@@ -79,7 +81,7 @@ On 2026-12-22, the maintainer confirmed that both player and console commands re
 
 The [public alert style guide](../../docs/public-alert-style.md) records the shared colors, compact titles and gray subtext used in the player-facing embeds.
 
-- Player and console broadcasts share a gold border and the 📢 Server announcement header. A fenced `md` block highlights the message. The smaller native footer shows the sender and local time.
+- Player and console broadcasts share a gold border, a highlighted message and a footer with the sender and local time. A leading `!` hides the avatar and 📢 Server announcement header.
 - Maintenance shows the CMI reason while joining is paused and a green welcome when the server reopens.
 - XP boosters put the multiplier or “mcMMO XP is back to normal” in the title. The gray line lists progress commands at the start and the reader's local time at the end.
 - The mcMMO power-level Alert shows the display name in inline code and three leading skills every 25 levels. Every 100 levels it adds the full profile. Every 1,000 it also replaces the trophy with a crown. These are variations of a single Alert. The standalone skill-level Recipe uses a different trigger condition.
@@ -127,6 +129,14 @@ The [AFK entry](../../alerts/cmi/afk-enter.yml) uses orange (`#E89138`) and a sh
 Both titles use the CMI nickname, then the player's display name, then the account name. They skip blank or color-only names. Inline code keeps the underscores literal across both DiscordSRV formatting passes. The [offline title check](../../test-harness/README.md#afk-title-name-regression-check) covers both single and repeated underscores.
 
 The [console broadcast](../../alerts/cmi/broadcast-console-command.yml) listens for `ServerCommandEvent` from the server console. Both `cmi broadcast <message>` and `bc <message>` reached Discord on 2026-12-12. The [player Alert](../../staging/cmi/broadcast-player-command.yml) uses `PlayerCommandPreprocessEvent` and checks `cmi.command.broadcast` separately.
+
+Both Alerts recognize `cmi broadcast`, `cmi bc`, `broadcast` and `bc`. Add a leading slash in game. DiscordSRV checks the start of the message after the command and skips empty messages, including a lone `!`.
+
+| Example | Discord header | Highlighted message |
+|---|---|---|
+| `cmi broadcast Hello!` | Avatar and 📢 Server announcement | `Hello!` |
+| `/bc !Happy New Year !!!` | Hidden | `Happy New Year !!!` |
+| `cmi bc !!Hello` | Hidden | `!Hello` |
 
 On 2026-12-15, the maintainer confirmed the console layout in Discord. The announcement appeared in blue inside the code block, with “Posted by Console” and the local time in a smaller white footer. The player layout has passed an offline replay and still needs confirmation in Discord.
 
