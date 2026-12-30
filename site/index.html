@@ -4,6 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0b1017" />
+    <script>
+      if (new URLSearchParams(location.search).get("theme") === "night") {
+        document.documentElement.dataset.theme = "night";
+      }
+    </script>
     <meta
       name="description"
       content="Browse verified DiscordSRV Alert Recipes for Paper. Select the alerts you need and build your own alerts.yml."
@@ -29,14 +34,23 @@
     <header class="site-header">
       <a class="brand" href="./" aria-label="1MB DiscordSRV Alerts home">
         <span class="brand-mark" aria-hidden="true"><span>!</span></span>
+        <svg class="night-only cube" viewBox="0 0 36 38" aria-hidden="true">
+          <path fill="#b9bbff" d="M18 1 35 10 18 19 1 10Z"/>
+          <path fill="#8387fc" d="M1 10 18 19V37L1 28Z"/>
+          <path fill="#5555c5" d="M18 19 35 10V28L18 37Z"/>
+          <path fill="#a2a3ff" d="M1 10 18 19V26L13 23V27L8 24V20L5 18V21L1 19Z"/>
+          <path fill="#7274eb" d="M18 19 35 10V17L31 19V23L26 26V22L22 24V29L18 31Z"/>
+          <path fill="#dfdfff" d="m18 1 6 3-5 3-6-3zM7 7l5 3-6 3-5-3z"/>
+        </svg>
         <span>
-          <strong>1MB DiscordSRV Alerts</strong>
+          <strong>1MB <span>DiscordSRV </span>Alerts</strong>
           <small>Curated on 1MoreBlock.com</small>
         </span>
       </a>
       <nav aria-label="Catalog actions">
         <a href="https://github.com/mrfdev/1MB-DiscordSRV-Alerts">GitHub</a>
         <a href="https://github.com/mrfdev/1MB-DiscordSRV-Alerts/issues">Issues</a>
+        <button type="button" id="switch-view" hidden></button>
         <button type="button" class="action primary-action" id="open-builder" aria-haspopup="dialog" disabled>
           Build alerts.yml <span id="selection-count" hidden></span>
         </button>
@@ -46,11 +60,12 @@
     <main>
       <section class="intro" aria-labelledby="page-title">
         <div class="eyebrow" id="collection-runtime">DiscordSRV Alerts for Paper</div>
-        <h1 id="page-title">Find an Alert. Know what it does.</h1>
-        <p>
+        <h1 id="page-title"><span class="classic-only">Find an Alert. Know what it does.</span><span class="night-only">Alert catalog</span></h1>
+        <p class="classic-only">
           Open a verified Recipe to inspect its trigger and copy the YAML, or select several to build your own
           <code>alerts.yml</code>.
         </p>
+        <p class="night-only">Pick a recipe to copy or combine several into one <code>alerts.yml</code>.</p>
         <div class="release-line" id="release-line" aria-live="polite">Loading collection…</div>
       </section>
 
@@ -60,7 +75,7 @@
           <label class="search-field" for="search-input">
             <span>Search Recipes</span>
             <span class="search-control">
-              <span aria-hidden="true">⌕</span>
+              <span class="classic-only" aria-hidden="true">⌕</span>
               <input
                 id="search-input"
                 type="search"
@@ -108,7 +123,7 @@
         </div>
       </section>
 
-      <section class="principles" aria-label="Collection guarantees">
+      <section class="principles classic-only" aria-label="Collection guarantees">
         <article>
           <span>01</span>
           <h2>Verified, not guessed</h2>
