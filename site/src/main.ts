@@ -50,9 +50,10 @@ let activeRecipeId = "";
 const selectedIds = new Set<string>();
 let useNewFile = false;
 
-function queryState(): { query: string; plugin: string; channel: string; recipe: string } {
+function queryState(): { night: boolean; query: string; plugin: string; channel: string; recipe: string } {
   const params = new URLSearchParams(window.location.search);
   return {
+    night: params.get("theme") !== "classic",
     query: params.get("q") ?? "",
     plugin: params.get("plugin") ?? "",
     channel: params.get("channel") ?? "",
@@ -62,7 +63,7 @@ function queryState(): { query: string; plugin: string; channel: string; recipe:
 
 function updateUrl(): void {
   const params = new URLSearchParams();
-  if (night) params.set("theme", "night");
+  if (!night) params.set("theme", "classic");
   const query = searchInput.value.trim();
   if (query) params.set("q", query);
   if (pluginFilter.value) params.set("plugin", pluginFilter.value);
@@ -75,7 +76,7 @@ function updateUrl(): void {
 function applyView(): void {
   document.documentElement.dataset.theme = night ? "night" : "classic";
   document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content = night ? "#10121b" : "#0b1017";
-  document.querySelector<HTMLAnchorElement>(".brand")!.href = night ? "./?theme=night" : "./";
+  document.querySelector<HTMLAnchorElement>(".brand")!.href = night ? "./" : "./?theme=classic";
   searchInput.placeholder = night ? "Search recipes…" : classicPlaceholder;
   const label = night ? "Classic view" : "Night view";
   switchView.replaceChildren(icon(night ? "panels" : "moon"), node("span", undefined, label));
@@ -439,9 +440,9 @@ function render(): void {
 }
 
 function hydrateFromUrl(): void {
-  night = new URLSearchParams(window.location.search).get("theme") === "night";
-  applyView();
   const state = queryState();
+  night = state.night;
+  applyView();
   searchInput.value = state.query;
   pluginFilter.value = state.plugin;
   channelFilter.value = state.channel;
