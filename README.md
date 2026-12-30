@@ -6,7 +6,7 @@ The collection turns years of standalone snippets, live-server configurations, c
 
 ## Browse the collection
 
-- [Search the Alert catalog](https://mrfdev.github.io/1MB-DiscordSRV-Alerts/)
+- [Search the Alert catalog](https://mrfdev.github.io/1MB-DiscordSRV-Alerts/) in the default Night view or [open Classic view](https://mrfdev.github.io/1MB-DiscordSRV-Alerts/?theme=classic)
 - Browse verified Recipes under [`alerts/`](./alerts/)
 - Reuse the [public alert colors and compact layouts](./docs/public-alert-style.md)
 - Download the latest release ZIP or generated `alerts.yml` from [Releases](https://github.com/mrfdev/1MB-DiscordSRV-Alerts/releases)
