@@ -13,6 +13,8 @@ The collection turns years of standalone snippets, live-server configurations, c
 
 The catalog follows verified Recipes on `main`. Release downloads are snapshots and can lag behind the catalog.
 
+**Simulated Discord previews** use fictional examples. For console broadcasts, compare `bc Hello!` and `bc !Hello!` to see how the leading `!` removes the announcement header while keeping the message and footer. Screenshots from earlier tests are labeled separately.
+
 ## Tested versions
 
 The [collection baseline](./collection.yml) records the runtime used for the initial release.
@@ -22,6 +24,8 @@ The [collection baseline](./collection.yml) records the runtime used for the ini
 - DiscordSRV 1.30.5 Alerts v1
 
 Check each Recipe's header for its tested Paper build, Java and DiscordSRV versions, required plugins and verification date. See the [Test Server dependencies](./test-harness/dependencies.yml) for local checks and the [1MoreBlock runtime](./profiles/1moreblock/README.md#live-runtime) for the deployed versions. Installing a newer plugin does not reverify every Recipe.
+
+Choose a plugin version under **All tested versions** to find exact matches in the Recipe records. Compatibility with other versions is unknown.
 
 ## Install one Alert Recipe
 
@@ -36,10 +40,11 @@ Alert conditions and expressions are trusted executable configuration. Review im
 
 ## Build your own alerts.yml
 
-Select verified Recipes in the catalog and choose **Build alerts.yml**. The builder keeps your selection as you search or change filters. Review the plugin versions tested for each Recipe and map `staff` and `logs` to private Discord channels.
+Select verified Recipes in the catalog and choose **Build alerts.yml**. Use **Add both to builder** for pairs such as AFK enter and leave. The builder keeps your selection as you search or change filters. Review the plugin versions tested for each Recipe and map `staff` and `logs` to private Discord channels.
 
 - **Existing file** copies the selected entries with their credits and indentation. Paste them into your existing `Alerts:` list.
 - **New file** previews the selected Recipes under one `Alerts:` key. Use **Copy full YAML** or **Download alerts.yml**. The download always contains a standalone file.
+- **Copy selection link** shares public Recipe IDs and the chosen view. Opening a link loads the current Recipes in catalog order. The builder skips unavailable IDs and shows a warning. Keep a downloaded file if you need the exact YAML from today.
 
 The builder runs in your browser and never needs your server configuration. If clipboard access is blocked, copy the selected text manually. Back up your file before editing, then reload and test each alert as above.
 

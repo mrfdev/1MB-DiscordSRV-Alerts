@@ -58,7 +58,7 @@ html[data-theme=night] {
   }
   .catalog-layout { display:contents; }
   .search-panel { grid-area:search; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-  .search-field { grid-column:1/-1; }
+  .search-field, .version-field { grid-column:1/-1; }
   .search-panel label > span:first-child { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
   .search-control, select { background:var(--surface); border:1px solid #343847; border-radius:9px; min-height:40px; font-size:.9rem; }
   .search-control { min-height:46px; color:var(--muted); grid-template-columns:auto minmax(0,1fr) auto; }
@@ -105,6 +105,9 @@ html[data-theme=night] {
   .detail-actions { flex:none; gap:8px; }
   .detail-actions a { padding:0 10px; }
   .summary { color:#c2c7d8; font-size:1rem; line-height:1.55; margin:21px 0 18px; }
+  .related-recipe .recipe-name { font-size:.85rem; }
+  .discord-embed { border-radius:9px; }
+  #selection-link { border-radius:7px; }
   .recipe-modes { display:flex; align-items:center; gap:24px; border-bottom:1px solid var(--border); margin-bottom:22px; }
   .recipe-modes button, .recipe-modes a, .back-to-results { background:transparent; color:var(--muted); font-weight:550; border:0; padding:12px 0; font-size:.9rem; display:inline-flex; align-items:center; gap:7px; cursor:pointer; text-decoration:none; }
   .recipe-modes button[aria-pressed=true] { color:var(--accent); box-shadow:0 2px var(--accent); }

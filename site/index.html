@@ -101,6 +101,14 @@
               <option value="logs">logs</option>
             </select>
           </label>
+          <label class="version-field" for="version-filter">
+            <span>Tested plugin version</span>
+            <select id="version-filter" aria-describedby="version-help">
+              <option value="">All tested versions</option>
+            </select>
+          </label>
+          <p id="version-help" hidden>Only exact test records are shown. Compatibility with other versions is unknown.</p>
+          <p id="catalog-notice" role="status" hidden></p>
         </div>
 
         <div class="catalog-meta">
@@ -143,6 +151,19 @@
       </section>
     </main>
 
+    <template id="install-guide">
+      <details class="install-guide">
+        <summary>How to install</summary>
+        <ol>
+          <li>Back up <code>alerts.yml</code> and <code>config.yml</code> in <code>plugins/DiscordSRV/</code>.</li>
+          <li>Check DiscordSRV and the required plugins against the tested versions. Review the expressions before installing.</li>
+          <li>Append entries under your existing <code>Alerts:</code> key, matching its indentation. Use a full YAML file only for a new file.</li>
+          <li>Map each destination in <code>config.yml</code>. Keep <code>staff</code> and <code>logs</code> private and check bot permissions.</li>
+          <li>Run <code>discordsrv reload</code>, check the console for errors, then trigger a test event and verify its destination.</li>
+        </ol>
+      </details>
+    </template>
+
     <dialog id="builder" aria-labelledby="builder-title">
       <header class="builder-header">
         <h2 id="builder-title">Build your alerts.yml</h2>
@@ -151,6 +172,7 @@
           <button type="submit" class="action" autofocus>Close</button>
         </form>
       </header>
+      <p id="selection-notice" role="status" hidden></p>
       <div class="builder-layout">
         <div id="builder-groups"></div>
         <section class="builder-output" aria-label="Selected Recipes">
@@ -159,7 +181,7 @@
             <button type="button" class="clear-selection" id="clear-selection">Clear selection</button>
           </div>
           <div id="builder-requirements">
-            <h3>Tested plugin versions</h3>
+            <h3>Plugin versions tested per Recipe</h3>
             <p id="builder-plugins"></p>
             <h3>Channels to map in <code>config.yml</code></h3>
             <div id="builder-channels"></div>
@@ -174,10 +196,11 @@
           <div class="builder-actions">
             <button class="action primary-action" type="button" id="copy-selection" disabled>Copy entries</button>
             <a class="action" id="download-selection" download="alerts.yml" aria-disabled="true">Download alerts.yml</a>
+            <button class="action" type="button" id="share-selection" disabled>Copy selection link</button>
           </div>
+          <input type="text" id="selection-link" aria-label="Selection link for manual copying" readonly hidden />
           <p class="copy-status" id="builder-status" role="status"></p>
-          <p class="install-note">Downloads include one <code>Alerts:</code> list. Back up your file, review expressions and check channel access. Run
-            <code>discordsrv reload</code> and test each alert.</p>
+          <p class="install-note">Downloads include one <code>Alerts:</code> list. Links share only public Recipe IDs and the view.</p>
         </section>
       </div>
     </dialog>
