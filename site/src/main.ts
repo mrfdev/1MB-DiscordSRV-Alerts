@@ -1,9 +1,11 @@
 import "./styles.css";
 import "./night.css";
 import type { CatalogRecord as CatalogRecipe, CollectionConfig, LogicalChannel } from "../../src/types.js";
+import { readSelection, relatedRecipe, selectionIds, selectionLink, testedVersions } from "./catalog.js";
 import { icon, recipeIcon } from "./icons.js";
+import { simulatedEmbeds } from "./previews.js";
 import { yamlViewer } from "./viewer.js";
-import { buildSelection, copyYaml, yamlDownloadUrl } from "./yaml.js";
+import { buildSelection, copyText, copyYaml, yamlDownloadUrl } from "./yaml.js";
 
 interface CatalogData {
   collection: CollectionConfig;
@@ -26,6 +28,8 @@ function node<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string,
 const searchInput = element<HTMLInputElement>("search-input");
 const pluginFilter = element<HTMLSelectElement>("plugin-filter");
 const channelFilter = element<HTMLSelectElement>("channel-filter");
+const versionFilter = element<HTMLSelectElement>("version-filter");
+const catalogNotice = element("catalog-notice");
 const recipeList = element<HTMLDivElement>("recipe-list");
 const detail = element<HTMLElement>("recipe-detail");
 const emptyState = element<HTMLDivElement>("empty-state");
@@ -39,6 +43,10 @@ const existingFile = element<HTMLButtonElement>("existing-file");
 const newFile = element<HTMLButtonElement>("new-file");
 const preview = element<HTMLTextAreaElement>("builder-yaml");
 const copySelection = element<HTMLButtonElement>("copy-selection");
+const shareSelection = element<HTMLButtonElement>("share-selection");
+const linkFallback = element<HTMLInputElement>("selection-link");
+const selectionNotice = element("selection-notice");
+const installGuide = element<HTMLTemplateElement>("install-guide");
 const downloadSelection = element<HTMLAnchorElement>("download-selection");
 const builderStatus = element("builder-status");
 const switchView = element<HTMLButtonElement>("switch-view");
@@ -50,17 +58,6 @@ let activeRecipeId = "";
 const selectedIds = new Set<string>();
 let useNewFile = false;
 
-function queryState(): { night: boolean; query: string; plugin: string; channel: string; recipe: string } {
-  const params = new URLSearchParams(window.location.search);
-  return {
-    night: params.get("theme") !== "classic",
-    query: params.get("q") ?? "",
-    plugin: params.get("plugin") ?? "",
-    channel: params.get("channel") ?? "",
-    recipe: params.get("recipe") ?? ""
-  };
-}
-
 function updateUrl(): void {
   const params = new URLSearchParams();
   if (!night) params.set("theme", "classic");
@@ -68,7 +65,9 @@ function updateUrl(): void {
   if (query) params.set("q", query);
   if (pluginFilter.value) params.set("plugin", pluginFilter.value);
   if (channelFilter.value) params.set("channel", channelFilter.value);
+  if (versionFilter.value) params.set("tested", versionFilter.value);
   if (activeRecipeId) params.set("recipe", activeRecipeId);
+  if (catalog && selectedIds.size) params.set("select", selectionIds(catalog.recipes, selectedIds).join(","));
   const search = params.toString();
   window.history.replaceState(null, "", `${window.location.pathname}${search ? `?${search}` : ""}`);
 }
@@ -97,7 +96,11 @@ switchView.addEventListener("click", () => {
   night = !night;
   applyView();
   if (catalog) render();
-  else updateUrl();
+  else {
+    const url = new URL(window.location.href);
+    url.searchParams.set("theme", night ? "night" : "classic");
+    window.history.replaceState(null, "", url);
+  }
 });
 
 function searchableText(recipe: CatalogRecipe): string {
@@ -114,12 +117,13 @@ function searchableText(recipe: CatalogRecipe): string {
   ].join(" ").toLowerCase();
 }
 
-function filteredRecipes(): CatalogRecipe[] {
+function filteredRecipes(query = searchInput.value): CatalogRecipe[] {
   if (!catalog) return [];
-  const terms = searchInput.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   return catalog.recipes.filter((recipe) => {
     if (pluginFilter.value && recipe.plugin !== pluginFilter.value) return false;
     if (channelFilter.value && recipe.channel !== channelFilter.value) return false;
+    if (versionFilter.value && !testedVersions(recipe).includes(versionFilter.value)) return false;
     const haystack = searchableText(recipe);
     return terms.every((term) => haystack.includes(term));
   });
@@ -143,12 +147,13 @@ function selectionCheckbox(recipe: CatalogRecipe): HTMLInputElement {
   checkbox.addEventListener("change", () => {
     if (checkbox.checked) selectedIds.add(recipe.id);
     else selectedIds.delete(recipe.id);
-    renderBuilder();
+    selectionChanged();
   });
   return checkbox;
 }
 
 function setupBuilder(recipes: CatalogRecipe[]): void {
+  document.querySelector(".builder-output")!.append(installGuide.content.cloneNode(true));
   const groups: Record<LogicalChannel, string> = { global: "Public", staff: "Staff only", logs: "Moderation logs" };
   for (const [channel, name] of Object.entries(groups)) {
     const matches = recipes.filter((recipe) => recipe.channel === channel);
@@ -167,6 +172,8 @@ function setupBuilder(recipes: CatalogRecipe[]): void {
   openBuilder.disabled = !recipes.length;
   openBuilder.addEventListener("click", () => {
     builderStatus.textContent = "";
+    linkFallback.hidden = true;
+    linkFallback.value = "";
     builder.showModal();
   });
   element("show-preview").addEventListener("click", () => {
@@ -175,7 +182,7 @@ function setupBuilder(recipes: CatalogRecipe[]): void {
   });
   clearSelection.addEventListener("click", () => {
     selectedIds.clear();
-    renderBuilder();
+    selectionChanged();
   });
   existingFile.addEventListener("click", () => {
     useNewFile = false;
@@ -185,11 +192,23 @@ function setupBuilder(recipes: CatalogRecipe[]): void {
     useNewFile = true;
     renderBuilder();
   });
-  copySelection.addEventListener("click", () => copyYaml(
-    preview.value, preview, builderStatus,
-    useNewFile ? "Copied the complete file." : "Copied for your existing Alerts: list."
-  ));
+  copySelection.addEventListener("click", () => {
+    linkFallback.hidden = true;
+    linkFallback.value = "";
+    return copyYaml(preview.value, preview, builderStatus,
+      useNewFile ? "Copied the complete file." : "Copied for your existing Alerts: list.");
+  });
+  shareSelection.addEventListener("click", () => {
+    const link = selectionLink(recipes, selectedIds, new URL(window.location.href), night);
+    return copyText(link, linkFallback, builderStatus, "Selection link copied.", "Link");
+  });
+}
+
+function selectionChanged(): void {
+  selectionNotice.hidden = true;
+  catalogNotice.hidden = true;
   renderBuilder();
+  updateUrl();
 }
 
 function renderBuilder(): void {
@@ -198,6 +217,8 @@ function renderBuilder(): void {
   for (const checkbox of document.querySelectorAll<HTMLInputElement>(".recipe-check")) {
     checkbox.checked = selectedIds.has(checkbox.value);
   }
+  const pairButton = detail.querySelector<HTMLButtonElement>(".add-pair");
+  if (pairButton) updatePairButton(pairButton);
   const counter = element("selection-count");
   counter.hidden = !count;
   counter.textContent = String(count);
@@ -218,6 +239,9 @@ function renderBuilder(): void {
   preview.scrollTop = preview.scrollLeft = 0;
   copySelection.textContent = useNewFile ? "Copy full YAML" : count === 1 ? "Copy entry" : "Copy entries";
   copySelection.disabled = !count;
+  shareSelection.disabled = !count;
+  linkFallback.hidden = true;
+  linkFallback.value = "";
   downloadSelection.setAttribute("aria-disabled", String(!count));
   if (file) downloadSelection.href = yamlDownloadUrl(file);
   else downloadSelection.removeAttribute("href");
@@ -249,6 +273,7 @@ function renderList(recipes: CatalogRecipe[]): void {
     const trigger = node("code", "recipe-trigger", recipe.triggers.join(", "));
     button.append(trigger);
     button.addEventListener("click", () => {
+      catalogNotice.hidden = true;
       activeRecipeId = recipe.id;
       for (const row of recipeList.querySelectorAll(".recipe-row")) {
         row.classList.toggle("active", row === button);
@@ -283,6 +308,84 @@ function externalLink(label: string, href: string, className?: string): HTMLAnch
   link.target = "_blank";
   link.rel = "noreferrer";
   return link;
+}
+
+function simulatedPreview(recipe: CatalogRecipe): HTMLElement {
+  const section = node("section", "simulated-preview");
+  const samples = simulatedEmbeds(recipe.id);
+  section.hidden = !samples.length;
+  const heading = node("h3", undefined, "Simulated Discord preview");
+  heading.append(node("span", undefined, "Sample data · #" + recipe.channel));
+  const cards = node("div", "embed-cards");
+  for (const sample of samples) {
+    const example = node("div", "embed-example");
+    const embed = node("div", "discord-embed");
+    embed.style.borderLeftColor = sample.color;
+    if (sample.thumbnail) embed.append(node("span", "sample-avatar"));
+    if (sample.author) {
+      const author = node("div", "embed-author", sample.author);
+      author.prepend(node("span", "sample-avatar"));
+      embed.append(author);
+    }
+    if (sample.title) embed.append(node("strong", "embed-title", sample.title));
+    if (sample.broadcast) {
+      const command = node("div", "embed-command", sample.author ? "Full" : "Compact");
+      command.append(node("code", undefined, sample.broadcast.command));
+      example.append(command);
+      embed.append(node("code", "embed-message", "# " + sample.broadcast.message));
+    }
+    if (sample.body) embed.append(node("div", undefined, sample.body));
+    if (sample.fields) {
+      const fields = node("dl", "embed-fields");
+      for (const [label, value] of sample.fields) {
+        const field = node("div");
+        field.append(node("dt", undefined, label + ":"), node("dd", undefined, value));
+        fields.append(field);
+      }
+      embed.append(fields);
+    }
+    if (sample.caption) embed.append(node("small", undefined, sample.caption));
+    if (sample.footer) embed.append(node("div", "embed-footer", sample.footer));
+    example.append(embed);
+    cards.append(example);
+  }
+  section.append(heading, cards);
+  return section;
+}
+
+function updatePairButton(button: HTMLButtonElement): void {
+  const both = selectedIds.has(activeRecipeId) && selectedIds.has(button.value);
+  button.disabled = both;
+  button.textContent = both ? "Both selected" : "Add both to builder";
+}
+
+function recipeTools(recipe: CatalogRecipe): HTMLElement {
+  const tools = node("div", "recipe-tools");
+  // A text search for "enter" can hide "leave". Still respect version and destination filters.
+  const other = relatedRecipe(filteredRecipes(""), recipe.id);
+  if (other) {
+    const pair = node("div", "related-recipe", "Pairs with");
+    const show = node("button", "recipe-name", recipeName(other));
+    show.addEventListener("click", () => {
+      catalogNotice.hidden = true;
+      if (!filteredRecipes().includes(other)) searchInput.value = "";
+      activeRecipeId = other.id;
+      render();
+      detail.focus({ preventScroll: true });
+    });
+    const add = node("button", "add-pair");
+    add.value = other.id;
+    updatePairButton(add);
+    add.addEventListener("click", () => {
+      selectedIds.add(recipe.id);
+      selectedIds.add(other.id);
+      selectionChanged();
+    });
+    pair.append(show, add);
+    tools.append(pair);
+  }
+  tools.append(installGuide.content.cloneNode(true));
+  return tools;
 }
 
 function renderDetail(recipe: CatalogRecipe | undefined): void {
@@ -357,7 +460,7 @@ function renderDetail(recipe: CatalogRecipe | undefined): void {
   const gallery = node("section", "detail-section screenshot-gallery");
 
   if (recipe.screenshots.length > 0) {
-    gallery.append(node("h3", undefined, "Output examples"));
+    gallery.append(node("h3", undefined, "Screenshots from earlier tests"));
     gallery.append(node("p", undefined, "Screenshots show earlier tests. The current Recipe may use different wording, colors or timestamps."));
     for (const screenshot of recipe.screenshots) {
       const image = node("img");
@@ -373,8 +476,10 @@ function renderDetail(recipe: CatalogRecipe | undefined): void {
     const pre = node("pre");
     pre.append(node("code", undefined, recipe.yaml));
     codeSection.append(node("h3", undefined, "Full Recipe YAML"), pre);
-    detail.append(heading, actions, hint, copyStatus, manualCopy, triggerBlock, facts, requirements, origins, codeSection);
+    detail.append(heading, actions, hint, copyStatus, manualCopy, simulatedPreview(recipe), recipeTools(recipe),
+      triggerBlock, facts, requirements, origins);
     if (recipe.screenshots.length) detail.append(gallery);
+    detail.append(codeSection);
     return;
   }
 
@@ -427,12 +532,13 @@ function renderDetail(recipe: CatalogRecipe | undefined): void {
     return button;
   });
   modes.append(...buttons, sourceLink);
-  detail.append(back, heading, node("p", "summary", recipe.description), copyStatus, manualCopy, modes,
-    ...panels.map(panel => panel.content), hint);
+  detail.append(back, heading, node("p", "summary", recipe.description), copyStatus, manualCopy,
+    simulatedPreview(recipe), recipeTools(recipe), modes, ...panels.map(panel => panel.content), hint);
 }
 
 function render(): void {
   const recipes = filteredRecipes();
+  element("version-help").hidden = !versionFilter.value;
   if (!recipes.some((recipe) => recipe.id === activeRecipeId)) activeRecipeId = recipes[0]?.id ?? "";
   renderList(recipes);
   renderDetail(recipes.find((recipe) => recipe.id === activeRecipeId));
@@ -440,13 +546,32 @@ function render(): void {
 }
 
 function hydrateFromUrl(): void {
-  const state = queryState();
-  night = state.night;
+  if (!catalog) return;
+  const params = new URLSearchParams(window.location.search);
+  night = params.get("theme") !== "classic";
   applyView();
-  searchInput.value = state.query;
-  pluginFilter.value = state.plugin;
-  channelFilter.value = state.channel;
-  activeRecipeId = state.recipe;
+  searchInput.value = params.get("q") ?? "";
+  pluginFilter.value = params.get("plugin") ?? "";
+  channelFilter.value = params.get("channel") ?? "";
+  const tested = params.get("tested") ?? "";
+  versionFilter.value = tested;
+  if (tested && !versionFilter.value) versionFilter.value = "unrecorded";
+
+  const { ids, skipped } = readSelection(catalog.recipes, params);
+  selectedIds.clear();
+  for (const id of ids) selectedIds.add(id);
+  activeRecipeId = params.get("recipe") ?? ids[0] ?? "";
+  const missing = activeRecipeId && !catalog.recipes.some(recipe => recipe.id === activeRecipeId);
+  const warning = "Unavailable Recipe IDs were skipped. Check your selection before copying.";
+  selectionNotice.textContent = skipped ? warning : "";
+  selectionNotice.hidden = !skipped;
+  catalogNotice.textContent = missing ? "The linked Recipe is unavailable in this catalog." : selectionNotice.textContent;
+  catalogNotice.hidden = !catalogNotice.textContent;
+  renderBuilder();
+  const selectionOnly = params.has("select") && !["recipe", "q", "tested", "channel", "plugin"].some(key => params.has(key));
+  if (selectionOnly) {
+    if (!builder.open) builder.showModal();
+  } else if (builder.open) builder.close();
 }
 
 async function loadCatalog(): Promise<void> {
@@ -463,6 +588,13 @@ async function loadCatalog(): Promise<void> {
       option.value = plugin;
       pluginFilter.append(option);
     }
+    const versions = [...new Set(catalog.recipes.flatMap(testedVersions))];
+    for (const version of versions.sort((a, b) => a.localeCompare(b, "en", { numeric: true }))) {
+      versionFilter.append(new Option(version, version));
+    }
+    const unrecorded = new Option("No test record", "unrecorded");
+    unrecorded.hidden = true;
+    versionFilter.append(unrecorded);
 
     const { paper, java, discordSrv } = catalog.collection.verifiedRuntime;
     element("collection-runtime").textContent = `Baseline · Paper ${paper} · Java ${java} · DiscordSRV ${discordSrv}`;
@@ -477,15 +609,19 @@ async function loadCatalog(): Promise<void> {
   }
 }
 
-for (const control of [searchInput, pluginFilter, channelFilter]) {
-  control.addEventListener("input", render);
-  control.addEventListener("change", render);
+for (const control of [searchInput, pluginFilter, channelFilter, versionFilter]) {
+  control.addEventListener(control === searchInput ? "input" : "change", () => {
+    catalogNotice.hidden = true;
+    render();
+  });
 }
 
 clearFilters.addEventListener("click", () => {
   searchInput.value = "";
   pluginFilter.value = "";
   channelFilter.value = "";
+  versionFilter.value = "";
+  catalogNotice.hidden = true;
   searchInput.focus();
   render();
 });

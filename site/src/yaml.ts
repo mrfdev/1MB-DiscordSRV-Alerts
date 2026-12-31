@@ -13,21 +13,28 @@ export function buildSelection(catalog: CatalogRecord[], selectedIds: ReadonlySe
   };
 }
 
-export async function copyYaml(
+export function copyYaml(
   yaml: string, preview: HTMLTextAreaElement, status: HTMLElement, confirmation: string
 ): Promise<void> {
-  if (!yaml) return;
-  preview.value = yaml;
+  return copyText(yaml, preview, status, confirmation, "YAML");
+}
+
+export async function copyText(
+  value: string, preview: HTMLTextAreaElement | HTMLInputElement, status: HTMLElement,
+  confirmation: string, label: string
+): Promise<void> {
+  if (!value) return;
+  preview.value = value;
   status.textContent = "";
   try {
-    await navigator.clipboard.writeText(yaml);
-    if (preview.value === yaml) status.textContent = confirmation;
+    await navigator.clipboard.writeText(value);
+    if (preview.value === value) status.textContent = confirmation;
   } catch {
-    if (preview.value !== yaml || !preview.isConnected) return;
+    if (preview.value !== value || !preview.isConnected) return;
     preview.hidden = false;
     preview.focus();
     preview.select();
-    status.textContent = "YAML selected. Use Ctrl+C, ⌘C or your device’s Copy command.";
+    status.textContent = `${label} selected. Use Ctrl+C, ⌘C or your device’s Copy command.`;
   }
 }
 
